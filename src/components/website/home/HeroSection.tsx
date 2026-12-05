@@ -1,78 +1,191 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import FeatureCards from "./FeatureCards";
 
+/* Soft, muted palette. One tone per language, used on bunting, bubbles and dots. */
+const TONES = ["#E7A59A", "#F0CD8E", "#8FC9B6", "#8EA9E6"];
+
+const BUBBLES = [
+  { x: 196, tone: TONES[3], delay: 0 },
+  { x: 268, tone: TONES[0], delay: 2.2 },
+  { x: 340, tone: TONES[1], delay: 4.4 },
+  { x: 412, tone: TONES[2], delay: 6.6 },
+];
+
+/* Bunting hangs from the string M130 312 Q300 366 470 312 */
+const FLAGS = [
+  [164, 321.7], [198, 329.3], [232, 334.7], [266, 337.9], [300, 339],
+  [334, 337.9], [368, 334.7], [402, 329.3], [436, 321.7],
+];
+
+const CLOUDS = [
+  { x: 150, y: 128, s: 1, a: 26, d: 0 },
+  { x: 410, y: 98, s: 0.8, a: 22, d: -7 },
+  { x: 300, y: 188, s: 0.6, a: 18, d: -12 },
+];
+
+type CSSVars = React.CSSProperties & Record<`--${string}`, string | number>;
+
+const par = (x: number, y: number): CSSVars => ({
+  transform: `translate(calc(var(--px, 0) * ${x}px), calc(var(--py, 0) * ${y}px))`,
+  transition: "transform 400ms ease-out",
+});
+
 export default function HeroSection() {
   const [isMounted, setIsMounted] = useState(false);
+  const [motion, setMotion] = useState(true);
+  const artRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = requestAnimationFrame(() => setIsMounted(true));
     return () => cancelAnimationFrame(timer);
   }, []);
 
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotion(!mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!motion || e.pointerType === "touch" || !artRef.current) return;
+    const r = artRef.current.getBoundingClientRect();
+    artRef.current.style.setProperty("--px", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+    artRef.current.style.setProperty("--py", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  };
+
+  const onLeave = () => {
+    if (!artRef.current) return;
+    artRef.current.style.setProperty("--px", "0");
+    artRef.current.style.setProperty("--py", "0");
+  };
+
   return (
     <section className="relative pt-10 pb-14 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20 bg-gradient-to-b from-[#F4F8FF] via-[#FAFCFF] to-white overflow-hidden">
       <style jsx>{`
-        @keyframes floatGentle {
-          0%,
-          100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-7px);
-          }
+        @keyframes ebDraw {
+          from { stroke-dashoffset: 1; }
+          to { stroke-dashoffset: 0; }
         }
-        @keyframes dashFlow {
-          0% {
-            stroke-dashoffset: 380;
-          }
-          100% {
-            stroke-dashoffset: 0;
-          }
+        @keyframes ebPop {
+          from { opacity: 0; transform: scale(0.3); }
+          to { opacity: 1; transform: scale(1); }
         }
-        @keyframes orbitSpin {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
+        @keyframes ebSway {
+          0%, 100% { transform: rotate(-8deg); }
+          50% { transform: rotate(8deg); }
         }
-        @keyframes pulseRing {
-          0%,
-          100% {
-            opacity: 0.35;
-            transform: scale(1);
-          }
-          50% {
-            opacity: 0.85;
-            transform: scale(1.18);
-          }
+        @keyframes ebReed {
+          0%, 100% { transform: rotate(-3deg); }
+          50% { transform: rotate(3deg); }
         }
-        .animate-float-1 {
-          animation: floatGentle 6s ease-in-out infinite;
+        @keyframes ebLift {
+          0% { opacity: 0; transform: translateY(0) scale(0.6); }
+          15% { opacity: 1; transform: translateY(-12px) scale(1); }
+          80% { opacity: 1; }
+          100% { opacity: 0; transform: translateY(-120px) scale(1); }
         }
-        .animate-float-2 {
-          animation: floatGentle 6.5s ease-in-out 1.4s infinite;
+        @keyframes ebType {
+          0%, 70%, 100% { opacity: 0.3; }
+          35% { opacity: 1; }
         }
-        .animate-float-3 {
-          animation: floatGentle 5.8s ease-in-out 0.7s infinite;
+        @keyframes ebDash {
+          to { stroke-dashoffset: -48; }
         }
-        .animate-bridge-flow {
-          stroke-dasharray: 56 324;
-          animation: dashFlow 4.2s linear infinite;
+        @keyframes ebShimmer {
+          0%, 100% { transform: scaleX(1); opacity: 0.8; }
+          50% { transform: scaleX(0.65); opacity: 0.4; }
         }
-        .animate-orbit-slow {
-          transform-origin: 280px 230px;
-          animation: orbitSpin 50s linear infinite;
+        @keyframes ebBreathe {
+          0%, 100% { transform: scale(1); opacity: 0.9; }
+          50% { transform: scale(1.08); opacity: 1; }
         }
-        .animate-node-pulse {
+        @keyframes ebDrift {
+          from { transform: translateX(calc(var(--a, 30px) * -1)); }
+          to { transform: translateX(var(--a, 30px)); }
+        }
+        @keyframes ebBob {
+          0%, 100% { transform: translateY(0) rotate(-2deg); }
+          50% { transform: translateY(2px) rotate(2deg); }
+        }
+        @keyframes ebRing {
+          0% { transform: scale(1); opacity: 0.7; }
+          100% { transform: scale(3); opacity: 0; }
+        }
+        @keyframes ebFlap {
+          0%, 100% { transform: scaleY(1); }
+          50% { transform: scaleY(0.4); }
+        }
+
+        .string {
+          stroke-dasharray: 1;
+          stroke-dashoffset: 0;
+          animation: ebDraw 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both;
+        }
+        .flag {
+          transform-box: fill-box;
+          transform-origin: 50% 0;
+          animation:
+            ebPop 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) var(--d) both,
+            ebSway 3.4s ease-in-out calc(var(--d) + 0.5s) infinite;
+        }
+        .lift {
+          animation: ebLift 8.8s ease-out var(--l) infinite both;
+        }
+        .type {
+          animation: ebType 1.6s ease-in-out var(--t) infinite;
+        }
+        .wave {
+          stroke-dasharray: 26 20;
+          animation: ebDash 8s linear infinite;
+        }
+        .shimmer {
           transform-box: fill-box;
           transform-origin: center;
-          animation: pulseRing 3.2s ease-in-out infinite;
+          animation: ebShimmer 4s ease-in-out var(--s) infinite;
+        }
+        .breathe {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: ebBreathe 8s ease-in-out infinite;
+        }
+        .drift {
+          animation: ebDrift var(--dur, 16s) ease-in-out var(--d, 0s) infinite alternate;
+        }
+        .bob {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: ebBob 3.6s ease-in-out infinite;
+        }
+        .lamp-ring {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: ebRing 3s ease-out infinite;
+        }
+        .reed {
+          transform-box: fill-box;
+          transform-origin: 50% 100%;
+          animation: ebReed 4.5s ease-in-out var(--w) infinite;
+        }
+        .wing {
+          transform-box: fill-box;
+          transform-origin: 50% 100%;
+          animation: ebFlap 0.7s ease-in-out infinite;
+        }
+        @keyframes pulseRing {
+          0%, 100% { opacity: 0.35; transform: scale(1); }
+          50% { opacity: 0.85; transform: scale(1.18); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .art :global(*) {
+            animation: none !important;
+          }
         }
       `}</style>
 
@@ -172,7 +285,7 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Custom Animated Knowledge Bridge SVG */}
+          {/* Right Column: The bridge in an arched window */}
           <div
             className={`lg:col-span-6 flex items-center justify-center transition-all duration-1000 delay-200 ease-out ${
               isMounted
@@ -180,395 +293,197 @@ export default function HeroSection() {
                 : "opacity-0 translate-y-6 scale-95"
             }`}
           >
-            <div className="w-full max-w-[540px] mx-auto select-none">
+            <div
+              ref={artRef}
+              onPointerMove={onMove}
+              onPointerLeave={onLeave}
+              className="art w-full max-w-[540px] mx-auto select-none"
+            >
               <svg
-                viewBox="0 0 560 440"
+                viewBox="0 0 600 560"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 role="img"
-                aria-label="Animated architectural bridge connecting Learn, Practice, and Grow milestones at EducaBridge Academy"
+                aria-label="Illustration of a stone bridge hung with colourful bunting, seen through an arched window. Speech bubbles drift up from the bridge, a paper boat floats below and birds cross the sky."
                 className="w-full h-auto overflow-visible"
               >
                 <defs>
-                  {/* Soft Radial Backdrop */}
-                  <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#DBEAFE" stopOpacity="0.65" />
-                    <stop offset="70%" stopColor="#EFF6FF" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                  <clipPath id="eb-arch">
+                    <path d="M 90 520 V 250 A 210 210 0 0 1 510 250 V 520 Z" />
+                  </clipPath>
+                  <linearGradient id="eb-sky" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="430">
+                    <stop offset="0" stopColor="#D3E2F6" />
+                    <stop offset="0.6" stopColor="#E9F0FA" />
+                    <stop offset="1" stopColor="#F8EEE3" />
+                  </linearGradient>
+                  <radialGradient id="eb-sun" cx="50%" cy="50%" r="50%">
+                    <stop offset="0" stopColor="#FCE6C6" />
+                    <stop offset="1" stopColor="#F2C99B" />
                   </radialGradient>
-
-                  {/* Bridge Arch Gradient */}
-                  <linearGradient
-                    id="bridgeGradient"
-                    x1="80"
-                    y1="250"
-                    x2="480"
-                    y2="250"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop offset="0%" stopColor="#09265D" />
-                    <stop offset="50%" stopColor="#2458CC" />
-                    <stop offset="100%" stopColor="#3B82F6" />
+                  <linearGradient id="eb-water" gradientUnits="userSpaceOnUse" x1="0" y1="430" x2="0" y2="520">
+                    <stop offset="0" stopColor="#BCD0EF" />
+                    <stop offset="1" stopColor="#E3ECF8" />
                   </linearGradient>
-
-                  {/* Animated Energy Pulse Gradient */}
-                  <linearGradient
-                    id="pulseGradient"
-                    x1="120"
-                    y1="160"
-                    x2="440"
-                    y2="160"
-                    gradientUnits="userSpaceOnUse"
-                  >
-                    <stop offset="0%" stopColor="#3B82F6" />
-                    <stop offset="50%" stopColor="#60A5FA" />
-                    <stop offset="100%" stopColor="#2458CC" />
+                  <linearGradient id="eb-refl" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#1B3F86" stopOpacity="0.22" />
+                    <stop offset="1" stopColor="#1B3F86" stopOpacity="0" />
                   </linearGradient>
-
-                  {/* Subtle Elevation Shadow for Milestone Cards */}
-                  <filter
-                    id="cardShadow"
-                    x="-15%"
-                    y="-15%"
-                    width="130%"
-                    height="140%"
-                  >
-                    <feDropShadow
-                      dx="0"
-                      dy="10"
-                      stdDeviation="12"
-                      floodColor="#09265D"
-                      floodOpacity="0.07"
-                    />
+                  <filter id="eb-soft" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#09265D" floodOpacity="0.12" />
                   </filter>
                 </defs>
 
-                {/* Ambient Backdrop & Subtle Orbital Ring */}
-                <circle cx="280" cy="225" r="190" fill="url(#coreHalo)" />
-                <circle
-                  cx="280"
-                  cy="225"
-                  r="168"
-                  stroke="#2458CC"
-                  strokeOpacity="0.14"
-                  strokeWidth="1.25"
-                  strokeDasharray="5 7"
-                  className="animate-orbit-slow"
-                />
+                {/* Soft ground shadow and outer dashed arch */}
+                <ellipse cx="300" cy="528" rx="236" ry="10" fill="#09265D" fillOpacity="0.07" />
+                <path d="M 74 520 V 250 A 226 226 0 0 1 526 250 V 520" stroke="#2458CC" strokeOpacity="0.28" strokeWidth="1.25" strokeDasharray="2 8" strokeLinecap="round" />
+                {motion && (
+                  <g>
+                    <circle r="6" fill="#8EA9E6" fillOpacity="0.3" />
+                    <circle r="2.6" fill="#8EA9E6" />
+                    <animateMotion dur="14s" repeatCount="indefinite" path="M 74 520 V 250 A 226 226 0 0 1 526 250 V 520" />
+                  </g>
+                )}
 
-                {/* Upper Trajectory Arc (Foundation to Mastery) */}
-                <path
-                  d="M 120 198 Q 280 105 440 198"
-                  stroke="#BFDBFE"
-                  strokeWidth="2"
-                  strokeDasharray="4 6"
-                  strokeLinecap="round"
-                />
-                {/* Animated Luminous Progress Pulse Along Trajectory */}
-                <path
-                  d="M 120 198 Q 280 105 440 198"
-                  stroke="url(#pulseGradient)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  className="animate-bridge-flow"
-                />
-
-                {/* Architectural Suspension Bridge Structure */}
-                <g>
-                  {/* Vertical Suspender Cables */}
-                  <line
-                    x1="160"
-                    y1="232"
-                    x2="160"
-                    y2="258"
-                    stroke="#93C5FD"
-                    strokeWidth="1.5"
-                  />
-                  <line
-                    x1="200"
-                    y1="243"
-                    x2="200"
-                    y2="258"
-                    stroke="#93C5FD"
-                    strokeWidth="1.5"
-                  />
-                  <line
-                    x1="240"
-                    y1="249"
-                    x2="240"
-                    y2="258"
-                    stroke="#93C5FD"
-                    strokeWidth="1.5"
-                  />
-                  <line
-                    x1="280"
-                    y1="251"
-                    x2="280"
-                    y2="258"
-                    stroke="#93C5FD"
-                    strokeWidth="1.5"
-                  />
-                  <line
-                    x1="320"
-                    y1="249"
-                    x2="320"
-                    y2="258"
-                    stroke="#93C5FD"
-                    strokeWidth="1.5"
-                  />
-                  <line
-                    x1="360"
-                    y1="243"
-                    x2="360"
-                    y2="258"
-                    stroke="#93C5FD"
-                    strokeWidth="1.5"
-                  />
-                  <line
-                    x1="400"
-                    y1="232"
-                    x2="400"
-                    y2="258"
-                    stroke="#93C5FD"
-                    strokeWidth="1.5"
-                  />
-
-                  {/* Main Catenary Suspension Cable */}
-                  <path
-                    d="M 74 258 Q 100 246 120 214 Q 280 288 440 214 Q 460 246 486 258"
-                    stroke="url(#bridgeGradient)"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-
-                  {/* Bridge Deck */}
-                  <line
-                    x1="68"
-                    y1="258"
-                    x2="492"
-                    y2="258"
-                    stroke="#09265D"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                  <line
-                    x1="96"
-                    y1="264"
-                    x2="464"
-                    y2="264"
-                    stroke="#CBD5E1"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Left Pylon (Start / Foundation) */}
-                  <rect
-                    x="116"
-                    y="208"
-                    width="8"
-                    height="72"
-                    rx="4"
-                    fill="#09265D"
-                  />
-                  <circle
-                    cx="120"
-                    cy="202"
-                    r="10"
-                    fill="#3B82F6"
-                    fillOpacity="0.2"
-                    className="animate-node-pulse"
-                  />
-                  <circle
-                    cx="120"
-                    cy="202"
-                    r="5"
-                    fill="#2458CC"
-                    stroke="#FFFFFF"
-                    strokeWidth="2"
-                  />
-
-                  {/* Right Pylon (Destination / Mastery) */}
-                  <rect
-                    x="436"
-                    y="208"
-                    width="8"
-                    height="72"
-                    rx="4"
-                    fill="#2458CC"
-                  />
-                  <circle
-                    cx="440"
-                    cy="202"
-                    r="10"
-                    fill="#3B82F6"
-                    fillOpacity="0.25"
-                    className="animate-node-pulse"
-                  />
-                  <circle
-                    cx="440"
-                    cy="202"
-                    r="5"
-                    fill="#09265D"
-                    stroke="#FFFFFF"
-                    strokeWidth="2"
-                  />
+                {/* The window */}
+                <g filter="url(#eb-soft)">
+                  <path d="M 90 520 V 250 A 210 210 0 0 1 510 250 V 520 Z" fill="#E9F0FA" />
                 </g>
 
-                {/* Floating Milestone 1: LEARN (Bottom-Left) */}
-                <g className="animate-float-1" filter="url(#cardShadow)">
-                  <rect
-                    x="44"
-                    y="296"
-                    width="152"
-                    height="56"
-                    rx="14"
-                    fill="#FFFFFF"
-                    stroke="#E2E8F0"
-                    strokeWidth="1"
-                  />
-                  <rect
-                    x="56"
-                    y="308"
-                    width="32"
-                    height="32"
-                    rx="9"
-                    fill="#EFF6FF"
-                  />
-                  {/* Minimal Open Book Icon */}
-                  <path
-                    d="M65 319C67.5 318 70 318.5 72 320C74 318.5 76.5 318 79 319V329C76.5 328 74 328.5 72 330C70 328.5 67.5 328 65 329V319Z"
-                    stroke="#2458CC"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <text
-                    x="98"
-                    y="321"
-                    fill="#09265D"
-                    fontSize="12"
-                    fontWeight="700"
-                    fontFamily="system-ui, -apple-system, sans-serif"
-                  >
-                    01 &middot; Learn
-                  </text>
-                  <text
-                    x="98"
-                    y="336"
-                    fill="#64748B"
-                    fontSize="10.5"
-                    fontWeight="500"
-                    fontFamily="system-ui, -apple-system, sans-serif"
-                  >
-                    Core Foundations
-                  </text>
+                <g clipPath="url(#eb-arch)">
+                  <rect x="60" y="30" width="480" height="404" fill="url(#eb-sky)" />
+
+                  {/* Low sun behind the hills */}
+                  <g style={par(-3, -2)}>
+                    <circle className="breathe" cx="352" cy="292" r="74" fill="#F6D5AE" fillOpacity="0.35" />
+                    <circle cx="352" cy="292" r="42" fill="url(#eb-sun)" />
+                  </g>
+
+                  {/* Paper-cut clouds */}
+                  <g style={par(-6, -3)}>
+                    {CLOUDS.map((c, i) => (
+                      <g key={i} transform={`translate(${c.x} ${c.y}) scale(${c.s})`}>
+                        <g className="drift" style={{ "--a": `${c.a}px`, "--d": `${c.d}s`, "--dur": `${15 + i * 3}s` } as CSSVars}>
+                          <rect x="-40" y="-8" width="80" height="16" rx="8" fill="#FFFFFF" fillOpacity="0.9" />
+                          <circle cx="-12" cy="-10" r="12" fill="#FFFFFF" fillOpacity="0.9" />
+                          <circle cx="10" cy="-14" r="15" fill="#FFFFFF" fillOpacity="0.9" />
+                        </g>
+                      </g>
+                    ))}
+                  </g>
+
+                  {/* Layered hills */}
+                  <g style={par(-5, -2)}>
+                    <path d="M 40 350 Q 130 296 210 330 T 350 322 T 560 338 V 440 H 40 Z" fill="#C5D5EF" />
+                  </g>
+                  <g style={par(-2, -1)}>
+                    <path d="M 40 392 Q 150 350 240 380 T 400 372 T 560 384 V 440 H 40 Z" fill="#A8BEE6" />
+                  </g>
+
+                  {/* Water */}
+                  <rect x="60" y="430" width="480" height="100" fill="url(#eb-water)" />
+                  <rect x="90" y="432" width="420" height="46" fill="url(#eb-refl)" />
+                  {[[56, 438, 0], [40, 448, 0.6], [26, 459, 1.2]].map(([w, y, d], i) => (
+                    <rect key={i} className="shimmer" x={352 - w / 2} y={y} width={w} height="3" rx="1.5" fill="#F6D5AE" style={{ "--s": `${d}s` } as CSSVars} />
+                  ))}
+                  {[452, 470, 488, 506].map((y, i) => (
+                    <line key={y} className="wave" x1="60" y1={y} x2="540" y2={y} stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1.5" strokeLinecap="round" style={{ animationDelay: `${-i * 2}s` }} />
+                  ))}
+
+                  {/* Paper boat */}
+                  <g transform="translate(250 472)">
+                    <g className="drift" style={{ "--a": "46px", "--dur": "20s" } as CSSVars}>
+                      <g className="bob">
+                        <path d="M -14 0 H 14 L 9 7 H -9 Z" fill="#FFFFFF" stroke="#09265D" strokeOpacity="0.5" strokeWidth="1" />
+                        <line x1="0" y1="0" x2="0" y2="-22" stroke="#09265D" strokeOpacity="0.5" strokeWidth="1" />
+                        <path d="M 1.5 -21 V -3 L 13 -3 Z" fill="#E7A59A" />
+                      </g>
+                    </g>
+                  </g>
+
+                  {/* Stone bridge */}
+                  <g style={par(3, 2)}>
+                    <rect x="90" y="379" width="420" height="51" fill="#1B3F86" />
+                    {[160, 300, 440].map((x) => (
+                      <path key={x} d={`M ${x - 44} 430 V 420 A 44 28 0 0 1 ${x + 44} 420 V 430 Z`} fill="#B7CAEA" />
+                    ))}
+                    <rect x="84" y="370" width="432" height="9" rx="2" fill="#09265D" />
+                    <line x1="90" y1="360" x2="510" y2="360" stroke="#09265D" strokeOpacity="0.85" strokeWidth="2.5" strokeLinecap="round" />
+                    {Array.from({ length: 31 }, (_, i) => (
+                      <rect key={i} x={96 + i * 14} y="360" width="2.5" height="10" fill="#09265D" fillOpacity="0.7" />
+                    ))}
+
+                    {/* Lamp posts */}
+                    {[130, 470].map((x) => (
+                      <g key={x}>
+                        <rect x={x - 1.5} y="308" width="3" height="52" fill="#09265D" />
+                        <circle className="lamp-ring" cx={x} cy="305" r="4" fill="#F0CD8E" />
+                        <circle cx={x} cy="305" r="4.5" fill="#F6D5AE" />
+                      </g>
+                    ))}
+
+                    {/* Bunting */}
+                    <path className="string" pathLength="1" d="M 130 312 Q 300 366 470 312" stroke="#09265D" strokeOpacity="0.7" strokeWidth="1.5" strokeLinecap="round" />
+                    {FLAGS.map(([x, y], i) => (
+                      <g key={i} transform={`translate(${x} ${y})`}>
+                        <path className="flag" d="M -6 0 H 6 L 0 17 Z" fill={TONES[i % 4]} style={{ "--d": `${1.0 + i * 0.1}s` } as CSSVars} />
+                      </g>
+                    ))}
+                  </g>
+
+                  {/* Conversations lifting off the bridge */}
+                  <g style={par(8, 6)}>
+                    {BUBBLES.map((b, i) => (
+                      <g key={i} transform={`translate(${b.x} 346)`}>
+                        <g className="lift" style={{ "--l": `${b.delay}s` } as CSSVars}>
+                          <path d="M -9 -10 H 9 A 4 4 0 0 1 13 -6 V 2 A 4 4 0 0 1 9 6 H -4 L -8 10 V 6 H -9 A 4 4 0 0 1 -13 2 V -6 A 4 4 0 0 1 -9 -10 Z" fill="#FFFFFF" stroke={b.tone} strokeWidth="1.5" />
+                          {[-6, 0, 6].map((dx, k) => (
+                            <circle key={dx} className="type" cx={dx} cy="-2" r="1.9" fill={b.tone} style={{ "--t": `${k * 0.22 + i * 0.3}s` } as CSSVars} />
+                          ))}
+                        </g>
+                      </g>
+                    ))}
+                  </g>
+
+                  {/* Birds */}
+                  {motion &&
+                    [
+                      { d: "26s", b: "0s", y: 0, s: 1 },
+                      { d: "30s", b: "-9s", y: 22, s: 0.8 },
+                      { d: "34s", b: "-17s", y: -14, s: 0.65 },
+                    ].map((bird, i) => (
+                      <g key={i}>
+                        <g transform={`translate(0 ${bird.y}) scale(${bird.s})`}>
+                          <path className="wing" d="M -7 0 Q -3.5 -5 0 0 Q 3.5 -5 7 0" stroke="#09265D" strokeOpacity="0.55" strokeWidth="1.4" strokeLinecap="round" />
+                        </g>
+                        <animateMotion dur={bird.d} begin={bird.b} repeatCount="indefinite" path="M 40 190 Q 200 150 320 200 T 580 170" />
+                      </g>
+                    ))}
+
+                  {/* Banks and reeds */}
+                  <path d="M 60 520 V 486 Q 120 470 180 520 Z" fill="#7D9BD3" />
+                  <path d="M 540 520 V 490 Q 480 474 420 520 Z" fill="#7D9BD3" />
+                  <g style={par(10, 4)}>
+                    {[124, 476].map((x, gi) => (
+                      <g key={x} transform={`translate(${x} 492)`}>
+                        {([
+                          ["M 0 0 Q -4 -30 -10 -56", 0],
+                          ["M 6 0 Q 8 -36 4 -72", 0.6],
+                          ["M 12 0 Q 16 -26 24 -48", 1.2],
+                          ["M -6 0 Q -14 -22 -22 -40", 1.8],
+                        ] as [string, number][]).map(([d, w], i) => (
+                          <g key={i} className="reed" style={{ "--w": `${-(w + gi)}s` } as CSSVars}>
+                            <path d={d} stroke="#3E5F9E" strokeOpacity="0.75" strokeWidth="1.6" strokeLinecap="round" />
+                          </g>
+                        ))}
+                        <ellipse cx="4" cy="-78" rx="3" ry="8" fill="#3E5F9E" fillOpacity="0.8" />
+                      </g>
+                    ))}
+                  </g>
                 </g>
 
-                {/* Floating Milestone 2: PRACTICE (Top-Center Apex) */}
-                <g className="animate-float-2" filter="url(#cardShadow)">
-                  <rect
-                    x="198"
-                    y="58"
-                    width="164"
-                    height="56"
-                    rx="14"
-                    fill="#FFFFFF"
-                    stroke="#DBEAFE"
-                    strokeWidth="1.2"
-                  />
-                  <rect
-                    x="210"
-                    y="70"
-                    width="32"
-                    height="32"
-                    rx="9"
-                    fill="#2458CC"
-                  />
-                  {/* Minimal Spark / Mentor Icon */}
-                  <path
-                    d="M226 78L227.8 83.2L233 85L227.8 86.8L226 92L224.2 86.8L219 85L224.2 83.2L226 78Z"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <text
-                    x="252"
-                    y="83"
-                    fill="#09265D"
-                    fontSize="12"
-                    fontWeight="700"
-                    fontFamily="system-ui, -apple-system, sans-serif"
-                  >
-                    02 &middot; Practice
-                  </text>
-                  <text
-                    x="252"
-                    y="98"
-                    fill="#64748B"
-                    fontSize="10.5"
-                    fontWeight="500"
-                    fontFamily="system-ui, -apple-system, sans-serif"
-                  >
-                    Guided Mentorship
-                  </text>
-                </g>
-
-                {/* Floating Milestone 3: GROW (Bottom-Right) */}
-                <g className="animate-float-3" filter="url(#cardShadow)">
-                  <rect
-                    x="364"
-                    y="296"
-                    width="152"
-                    height="56"
-                    rx="14"
-                    fill="#FFFFFF"
-                    stroke="#E2E8F0"
-                    strokeWidth="1"
-                  />
-                  <rect
-                    x="376"
-                    y="308"
-                    width="32"
-                    height="32"
-                    rx="9"
-                    fill="#EFF6FF"
-                  />
-                  {/* Minimal Growth Trend Icon */}
-                  <path
-                    d="M385 328L390 323L393.5 326.5L399 320M399 320H394.5M399 320V324.5"
-                    stroke="#2458CC"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <text
-                    x="418"
-                    y="321"
-                    fill="#09265D"
-                    fontSize="12"
-                    fontWeight="700"
-                    fontFamily="system-ui, -apple-system, sans-serif"
-                  >
-                    03 &middot; Grow
-                  </text>
-                  <text
-                    x="418"
-                    y="336"
-                    fill="#64748B"
-                    fontSize="10.5"
-                    fontWeight="500"
-                    fontFamily="system-ui, -apple-system, sans-serif"
-                  >
-                    Career Mastery
-                  </text>
-                </g>
-
-                {/* Subtle Minimal Accent Dots */}
-                <circle cx="152" cy="128" r="3.5" fill="#93C5FD" />
-                <circle cx="412" cy="124" r="4" fill="#BFDBFE" />
-                <circle cx="280" cy="340" r="3" fill="#CBD5E1" />
+                {/* Window edge */}
+                <path d="M 90 520 V 250 A 210 210 0 0 1 510 250 V 520" stroke="#09265D" strokeOpacity="0.14" strokeWidth="1.5" />
+                <path d="M 90 520 V 250 A 210 210 0 0 1 510 250 V 520" stroke="#FFFFFF" strokeOpacity="0.9" strokeWidth="3" transform="translate(0 0)" strokeLinecap="round" style={{ mixBlendMode: "soft-light" }} />
               </svg>
             </div>
           </div>
