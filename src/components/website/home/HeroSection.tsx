@@ -213,23 +213,6 @@ export default function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left Column: Clean, Focused Messaging */}
           <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
-            {/* Minimal Eyebrow Badge */}
-            <div
-              className={`transition-all duration-700 ease-out ${
-                isMounted
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-4"
-              }`}
-            >
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-blue-100 shadow-sm text-xs sm:text-sm font-semibold text-[#09265D]">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2458CC] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2458CC]" />
-                </span>
-                <span>Empowering Next-Gen Learners</span>
-              </div>
-            </div>
-
             {/* Headline */}
             <h1
               className={`text-4xl sm:text-5xl lg:text-[52px] font-extrabold text-[#09265D] tracking-[-0.025em] leading-[1.12] transition-all duration-700 delay-100 ease-out ${
