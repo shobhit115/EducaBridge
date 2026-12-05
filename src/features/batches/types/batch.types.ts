@@ -1,6 +1,19 @@
-import type { BatchStatus, BatchType } from "@/models/batch";
+import type { BatchStatus, BatchType, WeeklyScheduleSlot } from "@/models/batch";
 
-export type { BatchStatus, BatchType };
+export type { BatchStatus, BatchType, WeeklyScheduleSlot };
+
+export interface PlannedSessionInput {
+  tempId?: string;
+  sessionNumber: number;
+  date: string;
+  startTime: string;
+  durationMinutes: number;
+  scheduledAtIso?: string;
+  title: string;
+  topic?: string;
+  isManuallyEdited?: boolean;
+  isExtra?: boolean;
+}
 
 export interface BatchDTO {
   id: string;
@@ -15,6 +28,10 @@ export interface BatchDTO {
   schedule: string;
   classTimings: string;
   timezone: string;
+  sessionsPerWeek?: number;
+  defaultDurationMinutes?: number;
+  weeklySchedule?: WeeklyScheduleSlot[];
+  holidays?: string[];
   teacherId: string | null;
   teacher: { id: string; fullName: string; email: string } | null;
   capacity: number;

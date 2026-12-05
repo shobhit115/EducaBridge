@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
+import type { AttendanceDocument } from "@/models/attendance";
 import type { ClassSessionDocument } from "@/models/classSession";
 import type { UserDocument } from "@/models/user";
 import { getStudentEnrollments } from "@/features/enrollments/services/enrollment.service";
@@ -21,14 +22,21 @@ export async function getStudentSchedule(studentId: ObjectId): Promise<{
     .map((id) => new ObjectId(id));
 
   const db = await getDb();
-  const sessionsRaw = await db
-    .collection<ClassSessionDocument>("classSessions")
-    .find({
-      batchId: { $in: batchIds },
-      status: { $ne: "cancelled" },
-    })
-    .sort({ scheduledAt: 1 })
-    .toArray();
+  const [sessionsRaw, attendanceRaw] = await Promise.all([
+    db
+      .collection<ClassSessionDocument>("classSessions")
+      .find({ batchId: { $in: batchIds } })
+      .sort({ scheduledAt: 1 })
+      .toArray(),
+    db
+      .collection<AttendanceDocument>("attendance")
+      .find({ studentId, batchId: { $in: batchIds } })
+      .toArray(),
+  ]);
+
+  const attendanceBySession = new Map(
+    attendanceRaw.map((a) => [a.sessionId.toHexString(), a])
+  );
 
   const teacherIds = Array.from(
     new Set(sessionsRaw.map((s) => s.teacherId.toHexString()))
@@ -54,6 +62,8 @@ export async function getStudentSchedule(studentId: ObjectId): Promise<{
 
     const enr = enrollmentByBatch.get(s.batchId.toHexString());
     const teacher = teacherMap.get(s.teacherId.toHexString());
+    const att = attendanceBySession.get(id);
+
     sessions.push({
       id,
       batchId: s.batchId.toHexString(),
@@ -69,7 +79,13 @@ export async function getStudentSchedule(studentId: ObjectId): Promise<{
       durationMinutes: s.durationMinutes,
       timezone: enr?.batch?.timezone || "IST (UTC+5:30)",
       status: s.status,
-      meetingUrl: s.meetingUrl || enr?.batch?.meetingLink || null,
+      meetingUrl:
+        s.status === "cancelled"
+          ? null
+          : s.meetingUrl || enr?.batch?.meetingLink || null,
+      attendanceStatus:
+        s.status === "cancelled" ? undefined : att?.status ?? "not_marked",
+      attendanceRemarks: s.status === "cancelled" ? undefined : att?.remarks,
     });
   }
 

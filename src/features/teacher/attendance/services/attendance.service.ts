@@ -101,12 +101,19 @@ export async function getTeacherAttendanceOverview(teacherId: ObjectId) {
     (s) => s.attendanceStatus === "pending"
   ).length;
 
+  const validSessionIds = new Set(sessions.map((s) => s._id!.toHexString()));
+  const validAttendanceDocs = attendanceDocs.filter((a) =>
+    validSessionIds.has(a.sessionId.toHexString())
+  );
+
   let averageAttendancePercent: number | null = null;
-  if (attendanceDocs.length > 0) {
-    const attended = attendanceDocs.filter(
+  if (validAttendanceDocs.length > 0) {
+    const attended = validAttendanceDocs.filter(
       (a) => a.status === "present" || a.status === "late"
     ).length;
-    averageAttendancePercent = Math.round((attended / attendanceDocs.length) * 100);
+    averageAttendancePercent = Math.round(
+      (attended / validAttendanceDocs.length) * 100
+    );
   }
 
   return {

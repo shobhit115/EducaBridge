@@ -27,6 +27,8 @@ export interface StudentClassSessionDTO {
   timezone: string;
   status: "scheduled" | "live" | "completed" | "cancelled";
   meetingUrl?: string | null;
+  attendanceStatus?: "present" | "absent" | "late" | "excused" | "not_marked";
+  attendanceRemarks?: string;
 }
 
 export type StudentAssignmentStatus = "pending" | "submitted" | "reviewed" | "overdue";

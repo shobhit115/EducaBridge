@@ -16,6 +16,7 @@ const STYLES: Record<string, string> = {
   late: "bg-amber-50 text-amber-700 border-amber-200",
   excused: "bg-[#F2F6FF] text-[#2458CC] border-blue-200",
   absent: "bg-red-50 text-red-700 border-red-200",
+  not_marked: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {

@@ -44,8 +44,23 @@ export async function getStudentAttendanceSummary(
   const db = await getDb();
   const docs = await db
     .collection<AttendanceDocument>("attendance")
-    .find({ studentId }, { projection: { status: 1 } })
+    .find({ studentId }, { projection: { status: 1, sessionId: 1 } })
     .toArray();
+
+  const sessionIds = Array.from(
+    new Set(docs.map((d) => d.sessionId.toHexString()))
+  ).map((id) => new ObjectId(id));
+
+  const validSessions = sessionIds.length
+    ? await db
+        .collection<ClassSessionDocument>("classSessions")
+        .find(
+          { _id: { $in: sessionIds }, status: { $ne: "cancelled" } },
+          { projection: { _id: 1 } }
+        )
+        .toArray()
+    : [];
+  const validSessionSet = new Set(validSessions.map((s) => s._id!.toHexString()));
 
   const counts = {
     presentCount: 0,
@@ -53,11 +68,13 @@ export async function getStudentAttendanceSummary(
     excusedCount: 0,
     absentCount: 0,
   };
+  let totalMarkedSessions = 0;
   for (const doc of docs) {
+    if (!validSessionSet.has(doc.sessionId.toHexString())) continue;
+    totalMarkedSessions += 1;
     accumulateStatus(counts, doc.status);
   }
 
-  const totalMarkedSessions = docs.length;
   return {
     totalMarkedSessions,
     ...counts,
@@ -181,7 +198,12 @@ export async function getStudentAttendance(
     });
   }
 
-  const records: StudentAttendanceRecordDTO[] = attendanceDocs.map((doc) => {
+  const activeAttendanceDocs = attendanceDocs.filter((doc) => {
+    const sess = sessionMap.get(doc.sessionId.toHexString());
+    return !sess || sess.status !== "cancelled";
+  });
+
+  const records: StudentAttendanceRecordDTO[] = activeAttendanceDocs.map((doc) => {
     accumulateStatus(summaryCounts, doc.status);
 
     const bKey = doc.batchId.toHexString();
@@ -239,7 +261,7 @@ export async function getStudentAttendance(
     (a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime()
   );
 
-  const totalMarkedSessions = attendanceDocs.length;
+  const totalMarkedSessions = activeAttendanceDocs.length;
   const summary: StudentAttendanceSummaryDTO = {
     totalMarkedSessions,
     ...summaryCounts,

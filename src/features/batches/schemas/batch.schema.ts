@@ -1,4 +1,6 @@
-import type { BatchStatus, BatchType } from "@/models/batch";
+import type { BatchStatus, BatchType, WeeklyScheduleSlot } from "@/models/batch";
+import type { PlannedSessionInput } from "../types/batch.types";
+import { validateWeeklySchedule } from "../services/schedule-generator";
 
 export interface BatchPayload {
   courseId: string;
@@ -10,6 +12,11 @@ export interface BatchPayload {
   schedule: string;
   classTimings: string;
   timezone: string;
+  sessionsPerWeek?: number;
+  defaultDurationMinutes?: number;
+  weeklySchedule?: WeeklyScheduleSlot[];
+  holidays?: string[];
+  plannedSessions?: PlannedSessionInput[];
   teacherId?: string | null;
   capacity: number;
   price?: number | null;
@@ -47,6 +54,23 @@ export function validateBatchPayload(
   const startDate = raw.startDate ? String(raw.startDate).trim() : null;
   const endDate = raw.endDate ? String(raw.endDate).trim() : null;
 
+  const sessionsPerWeek =
+    raw.sessionsPerWeek !== undefined ? Number(raw.sessionsPerWeek) : undefined;
+  const defaultDurationMinutes =
+    raw.defaultDurationMinutes !== undefined
+      ? Number(raw.defaultDurationMinutes)
+      : undefined;
+
+  const weeklySchedule = Array.isArray(raw.weeklySchedule)
+    ? (raw.weeklySchedule as WeeklyScheduleSlot[])
+    : undefined;
+  const holidays = Array.isArray(raw.holidays)
+    ? raw.holidays.map((h) => String(h).trim()).filter(Boolean)
+    : undefined;
+  const plannedSessions = Array.isArray(raw.plannedSessions)
+    ? (raw.plannedSessions as PlannedSessionInput[])
+    : undefined;
+
   if (!courseId) {
     return { valid: false, error: "courseId is required." };
   }
@@ -55,6 +79,13 @@ export function validateBatchPayload(
   }
   if (batchType !== "weekday" && batchType !== "weekend") {
     return { valid: false, error: "Batch type must be 'weekday' or 'weekend'." };
+  }
+  if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
+    return { valid: false, error: "Batch end date cannot be before start date." };
+  }
+  if (weeklySchedule && sessionsPerWeek !== undefined) {
+    const check = validateWeeklySchedule(weeklySchedule, sessionsPerWeek);
+    if (!check.valid) return check;
   }
   if (!schedule) {
     return { valid: false, error: "Class schedule is required." };
@@ -84,6 +115,11 @@ export function validateBatchPayload(
       schedule,
       classTimings,
       timezone,
+      sessionsPerWeek,
+      defaultDurationMinutes,
+      weeklySchedule,
+      holidays,
+      plannedSessions,
       teacherId,
       capacity,
       price,

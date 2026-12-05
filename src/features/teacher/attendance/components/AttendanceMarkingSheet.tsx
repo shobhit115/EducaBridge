@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   CheckCircle2,
   AlertCircle,
@@ -33,6 +33,9 @@ export function AttendanceMarkingSheet({ detail, onRefresh }: AttendanceMarkingS
   const isSubmitted = session.attendanceStatus === "submitted";
 
   const [rows, setRows] = useState<AttendanceRosterStudent[]>(detail.students);
+  useEffect(() => {
+    setRows(detail.students);
+  }, [detail.students]);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);

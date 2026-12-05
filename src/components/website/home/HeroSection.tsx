@@ -2,33 +2,38 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import FeatureCards from "./FeatureCards";
 
 export default function HeroSection() {
   const [isMounted, setIsMounted] = useState(false);
 
-  // Trigger landing entrance animations immediately after mount
   useEffect(() => {
     const timer = requestAnimationFrame(() => setIsMounted(true));
     return () => cancelAnimationFrame(timer);
   }, []);
 
   return (
-    <section className="relative pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-12 lg:pb-14 bg-gradient-to-b from-[#EBF2FF] via-[#F6F9FF] to-white overflow-hidden">
-      {/* Custom Keyframes for Subtle Ambient Motion */}
+    <section className="relative pt-10 pb-14 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20 bg-gradient-to-b from-[#F4F8FF] via-[#FAFCFF] to-white overflow-hidden">
       <style jsx>{`
-        @keyframes floatSlow {
+        @keyframes floatGentle {
           0%,
           100% {
-            transform: translateY(0px) scale(1);
+            transform: translateY(0px);
           }
           50% {
-            transform: translateY(-10px) scale(1.02);
+            transform: translateY(-7px);
           }
         }
-        @keyframes spinSlow {
+        @keyframes dashFlow {
+          0% {
+            stroke-dashoffset: 380;
+          }
+          100% {
+            stroke-dashoffset: 0;
+          }
+        }
+        @keyframes orbitSpin {
           from {
             transform: rotate(0deg);
           }
@@ -36,130 +41,123 @@ export default function HeroSection() {
             transform: rotate(360deg);
           }
         }
-        .animate-float-slow {
-          animation: floatSlow 7s ease-in-out infinite;
+        @keyframes pulseRing {
+          0%,
+          100% {
+            opacity: 0.35;
+            transform: scale(1);
+          }
+          50% {
+            opacity: 0.85;
+            transform: scale(1.18);
+          }
         }
-        .animate-spin-slow {
-          transform-origin: 335px 265px;
-          animation: spinSlow 45s linear infinite;
+        .animate-float-1 {
+          animation: floatGentle 6s ease-in-out infinite;
+        }
+        .animate-float-2 {
+          animation: floatGentle 6.5s ease-in-out 1.4s infinite;
+        }
+        .animate-float-3 {
+          animation: floatGentle 5.8s ease-in-out 0.7s infinite;
+        }
+        .animate-bridge-flow {
+          stroke-dasharray: 56 324;
+          animation: dashFlow 4.2s linear infinite;
+        }
+        .animate-orbit-slow {
+          transform-origin: 280px 230px;
+          animation: orbitSpin 50s linear infinite;
+        }
+        .animate-node-pulse {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: pulseRing 3.2s ease-in-out infinite;
         }
       `}</style>
 
-      {/* Ambient Background Glows */}
+      {/* Minimal Architectural Dot Grid + Soft Ambient Glow */}
       <div
-        className={`absolute -top-32 right-0 w-[28rem] h-[28rem] bg-blue-300/25 rounded-full blur-3xl pointer-events-none -z-10 transition-opacity duration-1000 ${
-          isMounted ? "opacity-100" : "opacity-0"
-        }`}
-        aria-hidden="true"
-      />
-      <div
-        className={`absolute top-1/2 -left-20 w-96 h-96 bg-indigo-200/30 rounded-full blur-3xl pointer-events-none -z-10 transition-opacity duration-1000 delay-200 ${
-          isMounted ? "opacity-100" : "opacity-0"
-        }`}
-        aria-hidden="true"
-      />
-
-      {/* Full-Section Organic Wave Background */}
-      <div
-        className="absolute inset-0 overflow-hidden pointer-events-none -z-10"
+        className="absolute inset-0 pointer-events-none -z-10"
         aria-hidden="true"
       >
-        <svg
-          viewBox="0 0 1440 720"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full object-cover"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <rect width="1440" height="720" fill="url(#heroBaseGrad)" />
-          <path
-            d="M-80 120C140 40 320 220 560 150C800 80 960 -20 1220 40L1440 0V320C1180 280 940 380 680 310C420 240 180 340 -80 280V120Z"
-            fill="url(#waveGrad1)"
-          />
-          <defs>
-            <linearGradient
-              id="heroBaseGrad"
-              x1="720"
-              y1="0"
-              x2="720"
-              y2="720"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#F0F5FF" />
-              <stop offset="65%" stopColor="#F8FAFF" />
-              <stop offset="100%" stopColor="#FFFFFF" />
-            </linearGradient>
-            <linearGradient
-              id="waveGrad1"
-              x1="0"
-              y1="60"
-              x2="1200"
-              y2="280"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#DCE8FF" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#EEF4FF" stopOpacity="0.1" />
-            </linearGradient>
-          </defs>
-        </svg>
+        <div
+          className="absolute inset-0 opacity-[0.45]"
+          style={{
+            backgroundImage:
+              "radial-gradient(#CBD5E1 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+            maskImage:
+              "radial-gradient(ellipse 75% 65% at 50% 35%, #000 40%, transparent 100%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 75% 65% at 50% 35%, #000 40%, transparent 100%)",
+          }}
+        />
+        <div className="absolute -top-24 right-1/4 w-[30rem] h-[30rem] bg-blue-200/25 rounded-full blur-3xl" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Left Content (Staggered Landing Entrance) */}
-          <div className="lg:col-span-6 space-y-6 text-center lg:text-left z-10">
-            {/* 1. Eyebrow Pill */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* Left Column: Clean, Focused Messaging */}
+          <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
+            {/* Minimal Eyebrow Badge */}
             <div
               className={`transition-all duration-700 ease-out ${
+                isMounted
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-4"
+              }`}
+            >
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-blue-100 shadow-sm text-xs sm:text-sm font-semibold text-[#09265D]">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2458CC] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2458CC]" />
+                </span>
+                <span>Empowering Next-Gen Learners</span>
+              </div>
+            </div>
+
+            {/* Headline */}
+            <h1
+              className={`text-4xl sm:text-5xl lg:text-[52px] font-extrabold text-[#09265D] tracking-[-0.025em] leading-[1.12] transition-all duration-700 delay-100 ease-out ${
                 isMounted
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-5"
               }`}
             >
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-xs border border-blue-200/80 shadow-xs text-xs sm:text-sm font-semibold text-[#2458CC]">
-                <Sparkles className="w-4 h-4 text-[#2458CC] animate-pulse" />
-                <span>Empowering Next-Gen Learners</span>
-              </div>
-            </div>
-
-            {/* 2. Main Headline */}
-            <h1
-              className={`text-4xl sm:text-5xl lg:text-[54px] font-black text-[#09265D] tracking-tight leading-[1.1] transition-all duration-700 delay-100 ease-out ${
-                isMounted
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-6"
-              }`}
-            >
-              Bridge Your <br className="hidden sm:inline" />
-              Learning Journey{" "}
-              <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#2458CC] to-[#3B82F6] mt-1">
-                with EducaBridge Academy
-              </span>
+              Bridge Your{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#2458CC] to-[#3B82F6]">
+                Learning Journey
+              </span>{" "}
+              with EducaBridge
             </h1>
 
-            {/* 3. Subtitle */}
+            {/* Subtitle */}
             <p
-              className={`text-base sm:text-xl font-medium text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed transition-all duration-700 delay-200 ease-out ${
+              className={`text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed transition-all duration-700 delay-200 ease-out ${
                 isMounted
                   ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-6"
+                  : "opacity-0 translate-y-5"
               }`}
             >
-              Learn &bull; Practice &bull; Grow — structured mentorship and
-              interactive courses built for a brighter future.
+              <span className="font-semibold text-[#09265D]">
+                Learn &middot; Practice &middot; Grow
+              </span>{" "}
+              &mdash; structured mentorship and interactive courses built for a
+              brighter future.
             </p>
 
-            {/* 4. Action Buttons */}
+            {/* CTA Buttons */}
             <div
-              className={`flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2 transition-all duration-700 delay-300 ease-out ${
+              className={`flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2 transition-all duration-700 delay-300 ease-out ${
                 isMounted
                   ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-6"
+                  : "opacity-0 translate-y-5"
               }`}
             >
               <Link
                 href="/courses"
-                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#2458CC] hover:bg-[#1b45a6] text-white text-base font-semibold shadow-lg shadow-blue-600/20 hover:shadow-xl hover:shadow-blue-600/30 hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98]"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#2458CC] hover:bg-[#1b45a6] text-white text-sm sm:text-base font-semibold shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-600/25 hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98]"
               >
                 <span>Explore Courses</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -167,133 +165,419 @@ export default function HeroSection() {
 
               <Link
                 href="/about"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white/90 backdrop-blur-xs hover:bg-white text-[#09265D] border border-slate-200/90 hover:border-blue-300 text-base font-semibold shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98]"
+                className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#09265D] border border-slate-200 hover:border-blue-200 text-sm sm:text-base font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
               >
-                <span>About Us</span>
+                About Us
               </Link>
             </div>
           </div>
 
-          {/* Right Hero Cutout Image + Custom SVG Backdrop */}
-          <div className="lg:col-span-6 relative flex items-end justify-center">
-            {/* Responsive SVG Backdrop Behind the Students */}
-            <div
-              className={`absolute inset-0 -inset-x-4 sm:-inset-x-8 -top-6 bottom-0 flex items-center justify-center pointer-events-none select-none transition-all duration-1000 ease-out ${
-                isMounted ? "opacity-100 scale-100" : "opacity-0 scale-90"
-              }`}
-              aria-hidden="true"
-            >
+          {/* Right Column: Custom Animated Knowledge Bridge SVG */}
+          <div
+            className={`lg:col-span-6 flex items-center justify-center transition-all duration-1000 delay-200 ease-out ${
+              isMounted
+                ? "opacity-100 translate-y-0 scale-100"
+                : "opacity-0 translate-y-6 scale-95"
+            }`}
+          >
+            <div className="w-full max-w-[540px] mx-auto select-none">
               <svg
-                viewBox="0 0 600 500"
+                viewBox="0 0 560 440"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-full h-full max-w-[580px] object-contain animate-float-slow"
+                role="img"
+                aria-label="Animated architectural bridge connecting Learn, Practice, and Grow milestones at EducaBridge Academy"
+                className="w-full h-auto overflow-visible"
               >
-                {/* Soft outer pastel halo */}
-                <path
-                  d="M325 48C445 48 548 135 556 252C564 365 485 455 365 468C242 482 115 435 88 320C60 202 185 48 325 48Z"
-                  fill="url(#studentHaloGrad)"
-                />
+                <defs>
+                  {/* Soft Radial Backdrop */}
+                  <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#DBEAFE" stopOpacity="0.65" />
+                    <stop offset="70%" stopColor="#EFF6FF" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                  </radialGradient>
 
-                {/* Secondary inner organic wave shape */}
-                <path
-                  d="M350 95C445 102 518 178 512 272C506 364 425 425 328 422C232 419 148 362 152 268C156 172 252 88 350 95Z"
-                  fill="url(#studentInnerBlob)"
-                />
+                  {/* Bridge Arch Gradient */}
+                  <linearGradient
+                    id="bridgeGradient"
+                    x1="80"
+                    y1="250"
+                    x2="480"
+                    y2="250"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stopColor="#09265D" />
+                    <stop offset="50%" stopColor="#2458CC" />
+                    <stop offset="100%" stopColor="#3B82F6" />
+                  </linearGradient>
 
-                {/* Subtle rotating dashed orbit accent */}
+                  {/* Animated Energy Pulse Gradient */}
+                  <linearGradient
+                    id="pulseGradient"
+                    x1="120"
+                    y1="160"
+                    x2="440"
+                    y2="160"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop offset="0%" stopColor="#3B82F6" />
+                    <stop offset="50%" stopColor="#60A5FA" />
+                    <stop offset="100%" stopColor="#2458CC" />
+                  </linearGradient>
+
+                  {/* Subtle Elevation Shadow for Milestone Cards */}
+                  <filter
+                    id="cardShadow"
+                    x="-15%"
+                    y="-15%"
+                    width="130%"
+                    height="140%"
+                  >
+                    <feDropShadow
+                      dx="0"
+                      dy="10"
+                      stdDeviation="12"
+                      floodColor="#09265D"
+                      floodOpacity="0.07"
+                    />
+                  </filter>
+                </defs>
+
+                {/* Ambient Backdrop & Subtle Orbital Ring */}
+                <circle cx="280" cy="225" r="190" fill="url(#coreHalo)" />
                 <circle
-                  cx="335"
-                  cy="265"
-                  r="205"
+                  cx="280"
+                  cy="225"
+                  r="168"
                   stroke="#2458CC"
-                  strokeOpacity="0.18"
+                  strokeOpacity="0.14"
+                  strokeWidth="1.25"
+                  strokeDasharray="5 7"
+                  className="animate-orbit-slow"
+                />
+
+                {/* Upper Trajectory Arc (Foundation to Mastery) */}
+                <path
+                  d="M 120 198 Q 280 105 440 198"
+                  stroke="#BFDBFE"
                   strokeWidth="2"
-                  strokeDasharray="8 8"
-                  className="animate-spin-slow"
-                />
-
-                {/* Minimal decorative dots & plus accents */}
-                <circle
-                  cx="122"
-                  cy="155"
-                  r="6"
-                  fill="#93C5FD"
-                  fillOpacity="0.7"
-                />
-                <circle
-                  cx="525"
-                  cy="120"
-                  r="8"
-                  fill="#BFDBFE"
-                  fillOpacity="0.8"
-                />
-                <circle
-                  cx="95"
-                  cy="340"
-                  r="5"
-                  fill="#2458CC"
-                  fillOpacity="0.25"
-                />
-                <path
-                  d="M525 365V381M517 373H533"
-                  stroke="#2458CC"
-                  strokeOpacity="0.35"
-                  strokeWidth="2.5"
+                  strokeDasharray="4 6"
                   strokeLinecap="round"
                 />
+                {/* Animated Luminous Progress Pulse Along Trajectory */}
+                <path
+                  d="M 120 198 Q 280 105 440 198"
+                  stroke="url(#pulseGradient)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  className="animate-bridge-flow"
+                />
 
-                <defs>
-                  <linearGradient
-                    id="studentHaloGrad"
-                    x1="315"
-                    y1="48"
-                    x2="315"
-                    y2="470"
-                    gradientUnits="userSpaceOnUse"
+                {/* Architectural Suspension Bridge Structure */}
+                <g>
+                  {/* Vertical Suspender Cables */}
+                  <line
+                    x1="160"
+                    y1="232"
+                    x2="160"
+                    y2="258"
+                    stroke="#93C5FD"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="200"
+                    y1="243"
+                    x2="200"
+                    y2="258"
+                    stroke="#93C5FD"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="240"
+                    y1="249"
+                    x2="240"
+                    y2="258"
+                    stroke="#93C5FD"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="280"
+                    y1="251"
+                    x2="280"
+                    y2="258"
+                    stroke="#93C5FD"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="320"
+                    y1="249"
+                    x2="320"
+                    y2="258"
+                    stroke="#93C5FD"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="360"
+                    y1="243"
+                    x2="360"
+                    y2="258"
+                    stroke="#93C5FD"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="400"
+                    y1="232"
+                    x2="400"
+                    y2="258"
+                    stroke="#93C5FD"
+                    strokeWidth="1.5"
+                  />
+
+                  {/* Main Catenary Suspension Cable */}
+                  <path
+                    d="M 74 258 Q 100 246 120 214 Q 280 288 440 214 Q 460 246 486 258"
+                    stroke="url(#bridgeGradient)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+
+                  {/* Bridge Deck */}
+                  <line
+                    x1="68"
+                    y1="258"
+                    x2="492"
+                    y2="258"
+                    stroke="#09265D"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="96"
+                    y1="264"
+                    x2="464"
+                    y2="264"
+                    stroke="#CBD5E1"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Left Pylon (Start / Foundation) */}
+                  <rect
+                    x="116"
+                    y="208"
+                    width="8"
+                    height="72"
+                    rx="4"
+                    fill="#09265D"
+                  />
+                  <circle
+                    cx="120"
+                    cy="202"
+                    r="10"
+                    fill="#3B82F6"
+                    fillOpacity="0.2"
+                    className="animate-node-pulse"
+                  />
+                  <circle
+                    cx="120"
+                    cy="202"
+                    r="5"
+                    fill="#2458CC"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                  />
+
+                  {/* Right Pylon (Destination / Mastery) */}
+                  <rect
+                    x="436"
+                    y="208"
+                    width="8"
+                    height="72"
+                    rx="4"
+                    fill="#2458CC"
+                  />
+                  <circle
+                    cx="440"
+                    cy="202"
+                    r="10"
+                    fill="#3B82F6"
+                    fillOpacity="0.25"
+                    className="animate-node-pulse"
+                  />
+                  <circle
+                    cx="440"
+                    cy="202"
+                    r="5"
+                    fill="#09265D"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                  />
+                </g>
+
+                {/* Floating Milestone 1: LEARN (Bottom-Left) */}
+                <g className="animate-float-1" filter="url(#cardShadow)">
+                  <rect
+                    x="44"
+                    y="296"
+                    width="152"
+                    height="56"
+                    rx="14"
+                    fill="#FFFFFF"
+                    stroke="#E2E8F0"
+                    strokeWidth="1"
+                  />
+                  <rect
+                    x="56"
+                    y="308"
+                    width="32"
+                    height="32"
+                    rx="9"
+                    fill="#EFF6FF"
+                  />
+                  {/* Minimal Open Book Icon */}
+                  <path
+                    d="M65 319C67.5 318 70 318.5 72 320C74 318.5 76.5 318 79 319V329C76.5 328 74 328.5 72 330C70 328.5 67.5 328 65 329V319Z"
+                    stroke="#2458CC"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <text
+                    x="98"
+                    y="321"
+                    fill="#09265D"
+                    fontSize="12"
+                    fontWeight="700"
+                    fontFamily="system-ui, -apple-system, sans-serif"
                   >
-                    <stop offset="0%" stopColor="#DCE8FF" stopOpacity="0.75" />
-                    <stop offset="100%" stopColor="#EBF2FF" stopOpacity="0.2" />
-                  </linearGradient>
-                  <linearGradient
-                    id="studentInnerBlob"
-                    x1="330"
-                    y1="95"
-                    x2="330"
-                    y2="422"
-                    gradientUnits="userSpaceOnUse"
+                    01 &middot; Learn
+                  </text>
+                  <text
+                    x="98"
+                    y="336"
+                    fill="#64748B"
+                    fontSize="10.5"
+                    fontWeight="500"
+                    fontFamily="system-ui, -apple-system, sans-serif"
                   >
-                    <stop offset="0%" stopColor="#B8D0FF" stopOpacity="0.45" />
-                    <stop offset="100%" stopColor="#DBEAFE" stopOpacity="0.15" />
-                  </linearGradient>
-                </defs>
+                    Core Foundations
+                  </text>
+                </g>
+
+                {/* Floating Milestone 2: PRACTICE (Top-Center Apex) */}
+                <g className="animate-float-2" filter="url(#cardShadow)">
+                  <rect
+                    x="198"
+                    y="58"
+                    width="164"
+                    height="56"
+                    rx="14"
+                    fill="#FFFFFF"
+                    stroke="#DBEAFE"
+                    strokeWidth="1.2"
+                  />
+                  <rect
+                    x="210"
+                    y="70"
+                    width="32"
+                    height="32"
+                    rx="9"
+                    fill="#2458CC"
+                  />
+                  {/* Minimal Spark / Mentor Icon */}
+                  <path
+                    d="M226 78L227.8 83.2L233 85L227.8 86.8L226 92L224.2 86.8L219 85L224.2 83.2L226 78Z"
+                    stroke="#FFFFFF"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <text
+                    x="252"
+                    y="83"
+                    fill="#09265D"
+                    fontSize="12"
+                    fontWeight="700"
+                    fontFamily="system-ui, -apple-system, sans-serif"
+                  >
+                    02 &middot; Practice
+                  </text>
+                  <text
+                    x="252"
+                    y="98"
+                    fill="#64748B"
+                    fontSize="10.5"
+                    fontWeight="500"
+                    fontFamily="system-ui, -apple-system, sans-serif"
+                  >
+                    Guided Mentorship
+                  </text>
+                </g>
+
+                {/* Floating Milestone 3: GROW (Bottom-Right) */}
+                <g className="animate-float-3" filter="url(#cardShadow)">
+                  <rect
+                    x="364"
+                    y="296"
+                    width="152"
+                    height="56"
+                    rx="14"
+                    fill="#FFFFFF"
+                    stroke="#E2E8F0"
+                    strokeWidth="1"
+                  />
+                  <rect
+                    x="376"
+                    y="308"
+                    width="32"
+                    height="32"
+                    rx="9"
+                    fill="#EFF6FF"
+                  />
+                  {/* Minimal Growth Trend Icon */}
+                  <path
+                    d="M385 328L390 323L393.5 326.5L399 320M399 320H394.5M399 320V324.5"
+                    stroke="#2458CC"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <text
+                    x="418"
+                    y="321"
+                    fill="#09265D"
+                    fontSize="12"
+                    fontWeight="700"
+                    fontFamily="system-ui, -apple-system, sans-serif"
+                  >
+                    03 &middot; Grow
+                  </text>
+                  <text
+                    x="418"
+                    y="336"
+                    fill="#64748B"
+                    fontSize="10.5"
+                    fontWeight="500"
+                    fontFamily="system-ui, -apple-system, sans-serif"
+                  >
+                    Career Mastery
+                  </text>
+                </g>
+
+                {/* Subtle Minimal Accent Dots */}
+                <circle cx="152" cy="128" r="3.5" fill="#93C5FD" />
+                <circle cx="412" cy="124" r="4" fill="#BFDBFE" />
+                <circle cx="280" cy="340" r="3" fill="#CBD5E1" />
               </svg>
-            </div>
-
-            {/* Borderless Cutout Image */}
-            <div
-              className={`relative z-10 w-[122%] -ml-[18%] sm:w-[116%] sm:-ml-[14%] lg:w-[128%] lg:-ml-[24%] select-none transition-all duration-1000 delay-200 ease-out ${
-                isMounted
-                  ? "opacity-100 translate-y-0 scale-100"
-                  : "opacity-0 translate-y-8 scale-95"
-              }`}
-            >
-              <Image
-                src="/images/hero.webp"
-                alt="Students smiling and holding books with floating education icons at EducaBridge Academy"
-                width={1200}
-                height={510}
-                priority
-                className="w-full h-auto object-contain object-bottom drop-shadow-[0_14px_24px_rgba(9,38,93,0.08)]"
-              />
             </div>
           </div>
         </div>
 
-        {/* 4 Feature Cards (Delayed Landing Reveal) */}
+        {/* Feature Cards */}
         <div
-          className={`transition-all duration-700 delay-500 ease-out ${
-            isMounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+          className={`mt-12 lg:mt-16 transition-all duration-700 delay-500 ease-out ${
+            isMounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
           <FeatureCards />

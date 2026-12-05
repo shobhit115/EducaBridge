@@ -8,7 +8,9 @@ export interface ClassSessionDocument {
   teacherId: ObjectId;
   title: string;
   topic?: string;
+  sessionNumber?: number;
   scheduledAt: Date;
+  endTime?: Date | null;
   durationMinutes: number;
   /** Only visible to enrolled students, assigned teacher, and admins */
   meetingUrl: string;

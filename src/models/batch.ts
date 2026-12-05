@@ -9,6 +9,14 @@ export type BatchStatus =
   | "completed"
   | "cancelled";
 
+export interface WeeklyScheduleSlot {
+  /** 0 = Sunday, 1 = Monday, ..., 6 = Saturday */
+  weekday: number;
+  /** 24-hour "HH:mm" in the batch's timezone */
+  startTime: string;
+  durationMinutes: number;
+}
+
 export interface BatchDocument {
   _id?: ObjectId;
   courseId?: ObjectId | null;
@@ -24,6 +32,10 @@ export interface BatchDocument {
   schedule: string;
   classTimings: string;
   timezone: string;
+  sessionsPerWeek?: number;
+  defaultDurationMinutes?: number;
+  weeklySchedule?: WeeklyScheduleSlot[];
+  holidays?: string[];
   teacherId?: ObjectId | null;
   capacity: number;
   enrolledCount: number;
