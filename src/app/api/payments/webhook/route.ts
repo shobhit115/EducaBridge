@@ -4,6 +4,8 @@ import type { PaymentDocument } from "@/models/payment";
 import { verifyRazorpayWebhookSignature } from "@/features/payments/services/payment.service";
 import { activateEnrollmentForVerifiedPayment } from "@/features/enrollments/services/enrollment.service";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   try {
     const signature = request.headers.get("x-razorpay-signature") || "";

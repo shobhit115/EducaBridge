@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Lock, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/client";
 
 export default function TeacherAccountSettingsPage() {
   const [currentPassword, setCurrentPassword] = useState("");

@@ -1,5 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
-import { getMongoDbName, getMongoUri } from "./env";
+import { getMongoDbName, getMongoUri } from "@/lib/env";
 
 const globalForMongo = globalThis as unknown as {
   _mongoClient?: MongoClient;
@@ -7,16 +7,25 @@ const globalForMongo = globalThis as unknown as {
   _mongoIndexesEnsured?: Promise<void>;
 };
 
+function resetClientState(): void {
+  globalForMongo._mongoClient = undefined;
+  globalForMongo._mongoClientPromise = undefined;
+  globalForMongo._mongoIndexesEnsured = undefined;
+}
+
 function createClient(): MongoClient {
   const uri = getMongoUri();
-  return new MongoClient(uri, {
+  const client = new MongoClient(uri, {
     maxPoolSize: 10,
     minPoolSize: 1,
     serverSelectionTimeoutMS: 5000,
   });
+  client.on("topologyClosed", resetClientState);
+  client.on("close", resetClientState);
+  return client;
 }
 
-function getClientInstance(): MongoClient {
+export function getClientInstance(): MongoClient {
   if (!globalForMongo._mongoClient) {
     globalForMongo._mongoClient = createClient();
   }
@@ -31,7 +40,7 @@ export async function getMongoClient(): Promise<MongoClient> {
   if (!globalForMongo._mongoClientPromise) {
     const client = getClientInstance();
     globalForMongo._mongoClientPromise = client.connect().catch((err) => {
-      globalForMongo._mongoClientPromise = undefined;
+      resetClientState();
       throw err;
     });
   }
@@ -40,10 +49,10 @@ export async function getMongoClient(): Promise<MongoClient> {
 
 /**
  * Synchronous Db handle backed by the singleton MongoClient.
- * Used by Better Auth's mongodbAdapter at module initialization time;
- * the MongoDB Node.js driver queues operations until connected.
+ * Triggers connection establishment and is used by Better Auth's mongodbAdapter.
  */
 export function getSyncDb(): Db {
+  void getMongoClient().catch(() => {});
   return getClientInstance().db(getMongoDbName());
 }
 

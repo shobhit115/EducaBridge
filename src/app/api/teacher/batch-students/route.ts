@@ -3,6 +3,8 @@ import { requireTeacher } from "@/lib/auth/session";
 import { getBatchById } from "@/services/batch.service";
 import { listStudentsInBatch } from "@/services/enrollment.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const teacher = await requireTeacher();
   if (!teacher) {

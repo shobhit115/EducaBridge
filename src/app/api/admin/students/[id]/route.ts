@@ -8,6 +8,8 @@ import type { PaymentDocument } from "@/models/payment";
 import type { BatchDocument } from "@/models/batch";
 import type { CourseDocument } from "@/models/course";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }

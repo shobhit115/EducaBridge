@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowRight } from "lucide-react";
-import Logo from "./Logo";
+import Logo from "@/components/ui/Logo";
 
 export default function Navbar() {
   const pathname = usePathname();

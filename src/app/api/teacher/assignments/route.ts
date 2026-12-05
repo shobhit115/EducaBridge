@@ -10,6 +10,8 @@ import type { SubmissionDocument } from "@/models/submission";
 import type { UserDocument } from "@/models/user";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const teacher = await requireTeacher();
   if (!teacher || !teacher.userDoc._id) {

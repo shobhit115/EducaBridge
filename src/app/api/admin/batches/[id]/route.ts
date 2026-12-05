@@ -4,6 +4,8 @@ import { updateCourseBatch } from "@/features/batches/services/batch.service";
 import { recordAuditLog } from "@/services/audit.service";
 import type { BatchStatus, BatchType } from "@/models/batch";
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }

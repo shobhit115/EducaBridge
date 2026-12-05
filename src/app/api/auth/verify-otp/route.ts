@@ -6,6 +6,8 @@ import { auth } from "@/lib/auth";
 import type { EmailOtpDocument } from "@/models/emailOtp";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 function hashOtp(email: string, otp: string): string {
   return crypto
     .createHash("sha256")

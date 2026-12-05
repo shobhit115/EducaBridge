@@ -8,6 +8,8 @@ import { sendTeacherCredentialsEmail } from "@/lib/email/mailer";
 import { upsertUserProfile } from "@/services/user.service";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 function generatePassword(length = 12): string {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!";
   return Array.from(crypto.randomBytes(length))

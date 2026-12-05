@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/mongodb";
 import { isRazorpayConfigured } from "@/features/payments/services/payment.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const admin = await requireAdmin();
   if (!admin) {
@@ -42,7 +44,7 @@ export async function GET() {
       gateway: "Razorpay",
       razorpayConfigured: isRazorpayConfigured(),
       webhookConfigured: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET?.trim()),
-      supportedMethods: ["Razorpay (UPI, Cards, NetBanking)", "Manual UPI / Bank Transfer"],
+      supportedMethods: ["Razorpay (UPI, Cards, NetBanking)"],
     },
     email: {
       provider: resendConfigured ? "Resend" : smtpConfigured ? "Nodemailer SMTP" : "Not Configured",

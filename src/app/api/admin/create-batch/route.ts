@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/auth/session";
 import { createBatch, listBatchesWithDetails } from "@/services/batch.service";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   const admin = await requireAdmin();
   if (!admin) {

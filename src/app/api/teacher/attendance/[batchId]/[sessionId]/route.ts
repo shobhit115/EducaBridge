@@ -7,6 +7,8 @@ import {
 } from "@/features/teacher/attendance/services/attendance.service";
 import type { AttendanceStatus } from "@/models/attendance";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ batchId: string; sessionId: string }> }

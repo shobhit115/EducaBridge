@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { requireTeacher } from "@/lib/auth/session";
 import { listTeacherAssignedBatches } from "@/features/teacher/services/teacher-batch.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const teacher = await requireTeacher();
   if (!teacher || !teacher.userDoc._id) {

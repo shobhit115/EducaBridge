@@ -1,5 +1,1 @@
-import { redirect } from "next/navigation";
-
-export default function SignUpPage() {
-  redirect("/signin?mode=signup");
-}
+export { default } from "@/app/auth/signup/page";

@@ -6,6 +6,8 @@ import type { AnnouncementDocument } from "@/models/announcement";
 import type { UserRole } from "@/models/user";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 interface ExtendedAnnouncement extends AnnouncementDocument {
   status?: "published" | "draft";
   publishedAt?: Date | null;

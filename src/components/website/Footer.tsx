@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { MapPin, Mail, ArrowUpRight } from "lucide-react";
-import Logo from "./Logo";
+import Logo from "@/components/ui/Logo";
 
 const quickLinks = [
   { label: "Home", href: "/" },

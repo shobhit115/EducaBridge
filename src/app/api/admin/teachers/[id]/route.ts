@@ -5,6 +5,8 @@ import { getDb } from "@/lib/mongodb";
 import type { UserDocument } from "@/models/user";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }

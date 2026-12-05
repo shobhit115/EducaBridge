@@ -6,6 +6,8 @@ import type { BatchDocument } from "@/models/batch";
 import type { CourseDocument } from "@/models/course";
 import type { LearningMaterialDocument, MaterialType } from "@/models/learningMaterial";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const teacher = await requireTeacher();
   if (!teacher || !teacher.userDoc._id) {

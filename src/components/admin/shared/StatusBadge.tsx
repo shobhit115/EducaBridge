@@ -14,7 +14,6 @@ const VARIANT_CLASSES: Record<string, string> = {
   draft: "bg-amber-50 text-amber-700 border-amber-200",
   pending: "bg-amber-50 text-amber-700 border-amber-200",
   created: "bg-amber-50 text-amber-700 border-amber-200",
-  pending_manual_approval: "bg-amber-50 text-amber-700 border-amber-200",
   full: "bg-amber-50 text-amber-700 border-amber-200",
   queued: "bg-amber-50 text-amber-700 border-amber-200",
   archived: "bg-slate-100 text-slate-500 border-slate-200",

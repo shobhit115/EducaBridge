@@ -1,14 +1,15 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
-import { getBetterAuthSecret, getBetterAuthUrl } from "./env";
-import { getSyncDb } from "./mongodb";
-import { sendPasswordResetEmail } from "./email/mailer";
+import { getBetterAuthSecret, getBetterAuthUrl } from "@/lib/env";
+import { getClientInstance, getMongoClient, getSyncDb } from "@/lib/mongodb";
+import { sendPasswordResetEmail } from "@/lib/email/mailer";
 import { upsertUserProfile } from "@/services/user.service";
 import type { UserRole } from "@/models/user";
 
 export const auth = betterAuth({
   database: mongodbAdapter(getSyncDb(), {
+    client: getClientInstance(),
     transaction: false,
   }),
   secret: getBetterAuthSecret(),
@@ -65,5 +66,10 @@ export const auth = betterAuth({
   },
   plugins: [nextCookies()],
 });
+
+export async function getAuth() {
+  await getMongoClient();
+  return auth;
+}
 
 export type AuthSession = typeof auth.$Infer.Session;

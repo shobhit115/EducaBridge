@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { requireStudent } from "@/lib/auth/session";
 import { getStudentSchedule } from "@/features/student/services/student-schedule.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const student = await requireStudent();
   if (!student || !student.userDoc._id) {

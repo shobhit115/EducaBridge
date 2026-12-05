@@ -3,11 +3,10 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, AlertCircle, CheckCircle2, Loader2, CreditCard, Building2 } from "lucide-react";
+import { ArrowLeft, AlertCircle, CheckCircle2, Loader2, CreditCard } from "lucide-react";
 import { StudentPageHeader } from "@/components/student/shared/StudentPageHeader";
 import { CheckoutSummary } from "@/features/payments/components/CheckoutSummary";
 import type { CheckoutOrderDTO } from "@/features/payments/types/payment.types";
-import type { PaymentGateway } from "@/models/payment";
 
 declare global {
   interface Window {
@@ -21,7 +20,6 @@ function CheckoutContent() {
   const courseId = searchParams.get("courseId") || "";
   const batchId = searchParams.get("batchId") || "";
 
-  const [gateway, setGateway] = useState<PaymentGateway>("razorpay");
   const [order, setOrder] = useState<CheckoutOrderDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
@@ -42,7 +40,7 @@ function CheckoutContent() {
         const res = await fetch("/api/payments/create-order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ courseId, batchId, gateway }),
+          body: JSON.stringify({ courseId, batchId, gateway: "razorpay" }),
         });
 
         const data = await res.json();
@@ -60,7 +58,7 @@ function CheckoutContent() {
     }
 
     initOrder();
-  }, [courseId, batchId, gateway]);
+  }, [courseId, batchId]);
 
   const handlePayWithRazorpay = async () => {
     if (!order || !order.razorpayConfigured || !order.gatewayOrderId || !order.razorpayKeyId) {
@@ -157,60 +155,29 @@ function CheckoutContent() {
             <h2 className="text-base font-bold text-[#09265D]">Payment Method</h2>
 
             <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => setGateway("razorpay")}
-                className={`w-full flex items-center gap-3 p-4 rounded-xl border text-left cursor-pointer ${
-                  gateway === "razorpay"
-                    ? "border-[#2458CC] bg-[#F2F6FF]"
-                    : "border-slate-200 bg-white"
-                }`}
-              >
+              <div className="w-full flex items-center gap-3 p-4 rounded-xl border border-[#2458CC] bg-[#F2F6FF] text-left">
                 <CreditCard className="w-5 h-5 text-[#2458CC]" />
                 <div>
                   <p className="text-sm font-bold text-[#09265D]">Razorpay Online Checkout</p>
                   <p className="text-xs text-slate-500">UPI, Cards, NetBanking</p>
                 </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setGateway("manual_upi");
-                  setInfoMsg(
-                    "Offline UPI / Bank Transfer request recorded. Your enrolment will activate once an administrator verifies your payment."
-                  );
-                }}
-                className={`w-full flex items-center gap-3 p-4 rounded-xl border text-left cursor-pointer ${
-                  gateway !== "razorpay"
-                    ? "border-[#2458CC] bg-[#F2F6FF]"
-                    : "border-slate-200 bg-white"
-                }`}
-              >
-                <Building2 className="w-5 h-5 text-[#2458CC]" />
-                <div>
-                  <p className="text-sm font-bold text-[#09265D]">Manual UPI / Bank Transfer</p>
-                  <p className="text-xs text-slate-500">Requires admin verification</p>
-                </div>
-              </button>
+              </div>
             </div>
 
-            {order.configurationMessage && gateway === "razorpay" && (
+            {order.configurationMessage && (
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
                 {order.configurationMessage}
               </div>
             )}
 
-            {gateway === "razorpay" && (
-              <button
-                type="button"
-                disabled={!order.razorpayConfigured || processing}
-                onClick={handlePayWithRazorpay}
-                className="w-full py-3 rounded-xl bg-[#2458CC] hover:bg-[#09265D] text-white text-sm font-semibold disabled:opacity-50 cursor-pointer transition-colors"
-              >
-                {processing ? "Processing…" : `Pay ₹${order.amount.toLocaleString("en-IN")}`}
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={!order.razorpayConfigured || processing}
+              onClick={handlePayWithRazorpay}
+              className="w-full py-3 rounded-xl bg-[#2458CC] hover:bg-[#09265D] text-white text-sm font-semibold disabled:opacity-50 cursor-pointer transition-colors"
+            >
+              {processing ? "Processing…" : `Pay ₹${order.amount.toLocaleString("en-IN")}`}
+            </button>
           </div>
 
           <CheckoutSummary order={order} />

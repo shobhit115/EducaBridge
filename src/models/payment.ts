@@ -1,14 +1,13 @@
 import type { ObjectId } from "mongodb";
 
-export type PaymentGateway = "razorpay" | "manual_upi" | "bank_transfer";
+export type PaymentGateway = "razorpay";
 export type PaymentStatus =
   | "created"
   | "pending"
   | "authorized"
   | "captured"
   | "failed"
-  | "refunded"
-  | "pending_manual_approval";
+  | "refunded";
 
 export interface PaymentDocument {
   _id?: ObjectId;
@@ -23,8 +22,6 @@ export interface PaymentDocument {
   gatewaySignature?: string;
   paymentStatus: PaymentStatus;
   paymentMethod?: string;
-  manualReferenceId?: string;
-  approvedByAdminId?: ObjectId | null;
   webhookEventId?: string;
   verifiedAt?: Date | null;
   createdAt: Date;

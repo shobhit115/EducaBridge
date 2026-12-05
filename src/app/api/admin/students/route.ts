@@ -7,6 +7,8 @@ import type { EnrollmentDocument } from "@/models/enrollment";
 import type { BatchDocument } from "@/models/batch";
 import type { CourseDocument } from "@/models/course";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const admin = await requireAdmin();
   if (!admin) {

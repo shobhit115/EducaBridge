@@ -5,6 +5,8 @@ import {
   submitStudentAssignment,
 } from "@/features/student/services/student-assignment.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const student = await requireStudent();
   if (!student || !student.userDoc._id) {

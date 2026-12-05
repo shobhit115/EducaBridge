@@ -6,6 +6,8 @@ import { sendVerificationOtpEmail } from "@/lib/email/mailer";
 import type { EmailOtpDocument } from "@/models/emailOtp";
 import type { UserDocument } from "@/models/user";
 
+export const dynamic = "force-dynamic";
+
 function hashOtp(email: string, otp: string): string {
   return crypto
     .createHash("sha256")

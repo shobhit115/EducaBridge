@@ -3,6 +3,8 @@ import { getDb } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth/session";
 import type { DemoBookingDocument } from "@/models/demoBooking";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();

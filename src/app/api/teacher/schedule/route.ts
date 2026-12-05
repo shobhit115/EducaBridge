@@ -7,6 +7,8 @@ import type { ClassSessionDocument } from "@/models/classSession";
 import { getTeacherSchedule } from "@/features/teacher/services/teacher-schedule.service";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const teacher = await requireTeacher();
   if (!teacher || !teacher.userDoc._id) {

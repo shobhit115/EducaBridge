@@ -10,6 +10,8 @@ import type { PaymentDocument } from "@/models/payment";
 import type { AuditLogDocument } from "@/models/auditLog";
 import type { ClassSessionDocument } from "@/models/classSession";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const admin = await requireAdmin();
   if (!admin) {
@@ -52,7 +54,7 @@ export async function GET() {
         ])
         .toArray(),
       db.collection<PaymentDocument>("payments").countDocuments({
-        paymentStatus: { $in: ["created", "pending", "pending_manual_approval"] },
+        paymentStatus: { $in: ["created", "pending"] },
       }),
       db
         .collection<AuditLogDocument>("auditLogs")

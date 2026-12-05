@@ -4,6 +4,8 @@ import { validateCoursePayload } from "@/features/courses/schemas/course.schema"
 import { createCourseRecord, listCourses } from "@/features/courses/services/course.service";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const admin = await requireAdmin();
   if (!admin) {

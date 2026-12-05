@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/client";
 import { TeacherSidebar } from "./TeacherSidebar";
 import { MobileTeacherNavigation } from "./MobileTeacherNavigation";
 import { TeacherHeader } from "./TeacherHeader";

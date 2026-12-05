@@ -4,6 +4,8 @@ import { getDb } from "@/lib/mongodb";
 import type { NotificationDocument } from "@/models/notification";
 import type { UserDocument } from "@/models/user";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const admin = await requireAdmin();
   if (!admin) {

@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { verifyAdminOtp } from "@/lib/auth/adminOtpStore";
 import { createAdminToken, ADMIN_COOKIE_NAME } from "@/lib/auth/adminSession";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getPublishedCourseBySlug } from "@/features/courses/services/course.service";
 import { listBatchesForCourse } from "@/features/batches/services/batch.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ slug: string }> }

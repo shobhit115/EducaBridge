@@ -4,6 +4,8 @@ import { requireTeacher } from "@/lib/auth/session";
 import { getDb } from "@/lib/mongodb";
 import type { NotificationDocument } from "@/models/notification";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const teacher = await requireTeacher();
   if (!teacher || !teacher.userDoc._id) {

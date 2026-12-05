@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE_NAME } from "@/lib/auth/adminSession";
 
+export const dynamic = "force-dynamic";
+
 export async function POST() {
   try {
     const cookieStore = await cookies();

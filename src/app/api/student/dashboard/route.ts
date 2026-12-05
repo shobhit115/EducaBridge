@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerUser } from "@/lib/auth/session";
 import { getStudentPortalDashboard } from "@/features/student/services/student-dashboard.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const user = await getServerUser();

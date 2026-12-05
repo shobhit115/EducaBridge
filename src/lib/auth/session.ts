@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { getMongoClient } from "@/lib/mongodb";
 import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth/adminSession";
 import { findUserByAuthId, findUserByEmail, upsertUserProfile } from "@/services/user.service";
 import type { UserDocument, UserRole } from "@/models/user";
@@ -16,6 +17,7 @@ export interface AuthenticatedUser {
  * Resolves the current Better Auth session and its linked `users` document.
  */
 export async function getServerUser(): Promise<AuthenticatedUser | null> {
+  await getMongoClient();
   const session = await auth.api.getSession({
     headers: await headers(),
   });

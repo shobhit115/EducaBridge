@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut, ShieldCheck, Settings } from "lucide-react";
-import Logo from "@/components/layout/Logo";
+import Logo from "@/components/ui/Logo";
 import { ADMIN_NAV_GROUPS } from "./adminNav";
 
 interface AdminSidebarProps {

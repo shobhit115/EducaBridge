@@ -3,6 +3,8 @@ import { ObjectId } from "mongodb";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/mongodb";
 
+export const dynamic = "force-dynamic";
+
 export async function PATCH(
   request: Request,
   context: { params: Promise<{ id: string }> }

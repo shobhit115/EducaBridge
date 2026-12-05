@@ -5,6 +5,8 @@ import { getDb } from "@/lib/mongodb";
 import { getStudentEnrollments } from "@/features/enrollments/services/enrollment.service";
 import type { UserDocument } from "@/models/user";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const student = await requireStudent();
   if (!student || !student.userDoc._id) {

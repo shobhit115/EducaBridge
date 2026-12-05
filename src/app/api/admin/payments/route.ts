@@ -6,6 +6,8 @@ import type { UserDocument } from "@/models/user";
 import type { CourseDocument } from "@/models/course";
 import type { BatchDocument } from "@/models/batch";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const admin = await requireAdmin();
   if (!admin) {
@@ -64,7 +66,7 @@ export async function GET(request: Request) {
         .reduce((acc, r) => acc + r.amount, 0),
       successful: rows.filter((r) => r.paymentStatus === "captured").length,
       pending: rows.filter((r) =>
-        ["created", "pending", "pending_manual_approval"].includes(r.paymentStatus)
+        ["created", "pending"].includes(r.paymentStatus)
       ).length,
       failed: rows.filter((r) => r.paymentStatus === "failed").length,
       refunded: rows.filter((r) => r.paymentStatus === "refunded").length,

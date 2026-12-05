@@ -3,6 +3,8 @@ import crypto from "crypto";
 import { storeAdminOtp } from "@/lib/auth/adminOtpStore";
 import { sendAdminLoginOtpEmail } from "@/lib/email/mailer";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();

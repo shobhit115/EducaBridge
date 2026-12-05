@@ -3,6 +3,8 @@ import { requireStudent } from "@/lib/auth/session";
 import { verifyAndCaptureRazorpayPayment } from "@/features/payments/services/payment.service";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   const student = await requireStudent();
   if (!student || !student.userDoc._id) {

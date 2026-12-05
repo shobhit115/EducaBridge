@@ -7,6 +7,8 @@ import {
 } from "@/services/enrollment.service";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 // Add student to batch
 export async function POST(request: Request) {
   const admin = await requireAdmin();

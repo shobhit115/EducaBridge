@@ -3,6 +3,8 @@ import { requireStudent } from "@/lib/auth/session";
 import { createCheckoutOrder } from "@/features/payments/services/payment.service";
 import type { PaymentGateway } from "@/models/payment";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request: Request) {
   const student = await requireStudent();
   if (!student || !student.userDoc._id) {
@@ -19,8 +21,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "courseId and batchId are required." }, { status: 400 });
     }
 
-    if (!["razorpay", "manual_upi", "bank_transfer"].includes(gateway)) {
-      return NextResponse.json({ error: "Invalid payment gateway." }, { status: 400 });
+    if (gateway !== "razorpay") {
+      return NextResponse.json({ error: "Only Razorpay payments are supported." }, { status: 400 });
     }
 
     const order = await createCheckoutOrder({

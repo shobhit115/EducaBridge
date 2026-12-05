@@ -12,6 +12,8 @@ import type { CourseDocument } from "@/models/course";
 import type { UserDocument } from "@/models/user";
 import { recordAuditLog } from "@/services/audit.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const admin = await requireAdmin();
   if (!admin) {

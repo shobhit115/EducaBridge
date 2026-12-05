@@ -1,6 +1,12 @@
-import crypto from "crypto";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
+import {
+  createRazorpayOrder,
+  getRazorpayPublicKeyId,
+  isRazorpayConfigured,
+  verifyRazorpaySignature,
+  verifyRazorpayWebhookSignature,
+} from "@/lib/razorpay";
 import type { BatchDocument } from "@/models/batch";
 import type { CourseDocument } from "@/models/course";
 import type { EnrollmentDocument } from "@/models/enrollment";
@@ -8,49 +14,11 @@ import type { PaymentDocument, PaymentGateway } from "@/models/payment";
 import { activateEnrollmentForVerifiedPayment } from "@/features/enrollments/services/enrollment.service";
 import type { CheckoutOrderDTO } from "../types/payment.types";
 
-export function isRazorpayConfigured(): boolean {
-  return Boolean(
-    process.env.RAZORPAY_KEY_ID?.trim() && process.env.RAZORPAY_KEY_SECRET?.trim()
-  );
-}
-
-export function verifyRazorpaySignature(params: {
-  orderId: string;
-  paymentId: string;
-  signature: string;
-}): boolean {
-  const secret = process.env.RAZORPAY_KEY_SECRET?.trim();
-  if (!secret) return false;
-
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(`${params.orderId}|${params.paymentId}`)
-    .digest("hex");
-
-  const expectedBuf = Buffer.from(expected, "hex");
-  const providedBuf = Buffer.from(params.signature, "hex");
-  return (
-    expectedBuf.length === providedBuf.length &&
-    crypto.timingSafeEqual(expectedBuf, providedBuf)
-  );
-}
-
-export function verifyRazorpayWebhookSignature(rawBody: string, signature: string): boolean {
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
-  if (!webhookSecret) return false;
-
-  const expected = crypto
-    .createHmac("sha256", webhookSecret)
-    .update(rawBody)
-    .digest("hex");
-
-  const expectedBuf = Buffer.from(expected, "hex");
-  const providedBuf = Buffer.from(signature, "hex");
-  return (
-    expectedBuf.length === providedBuf.length &&
-    crypto.timingSafeEqual(expectedBuf, providedBuf)
-  );
-}
+export {
+  isRazorpayConfigured,
+  verifyRazorpaySignature,
+  verifyRazorpayWebhookSignature,
+};
 
 export async function createCheckoutOrder(params: {
   studentId: ObjectId;
@@ -102,41 +70,22 @@ export async function createCheckoutOrder(params: {
   const baseFee = batch.price !== null && batch.price !== undefined ? batch.price : course.basePrice;
   const regFee = course.registrationFee ?? 0;
   const amount = Math.max(0, Number(baseFee) + Number(regFee));
-  const gateway: PaymentGateway = params.gateway ?? "razorpay";
+  const gateway: PaymentGateway = "razorpay";
 
   const now = new Date();
   let gatewayOrderId: string | undefined;
   const razorpayReady = isRazorpayConfigured();
 
-  if (gateway === "razorpay" && razorpayReady) {
-    const keyId = process.env.RAZORPAY_KEY_ID!.trim();
-    const keySecret = process.env.RAZORPAY_KEY_SECRET!.trim();
-    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-
-    const orderRes = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${authHeader}`,
-        "Content-Type": "application/json",
+  if (razorpayReady) {
+    const orderJson = await createRazorpayOrder({
+      amountInRupees: amount,
+      receipt: `eb_${batchObjId.toHexString().slice(-8)}_${Date.now()}`,
+      notes: {
+        studentId: params.studentId.toHexString(),
+        courseId: courseObjId.toHexString(),
+        batchId: batchObjId.toHexString(),
       },
-      body: JSON.stringify({
-        amount: Math.round(amount * 100), // paise
-        currency: "INR",
-        receipt: `eb_${batchObjId.toHexString().slice(-8)}_${Date.now()}`,
-        notes: {
-          studentId: params.studentId.toHexString(),
-          courseId: courseObjId.toHexString(),
-          batchId: batchObjId.toHexString(),
-        },
-      }),
     });
-
-    if (!orderRes.ok) {
-      const errText = await orderRes.text();
-      throw new Error(`Razorpay order creation failed: ${errText}`);
-    }
-
-    const orderJson = (await orderRes.json()) as { id: string };
     gatewayOrderId = orderJson.id;
   }
 
@@ -148,8 +97,7 @@ export async function createCheckoutOrder(params: {
     currency: "INR",
     gateway,
     gatewayOrderId,
-    paymentStatus:
-      gateway === "razorpay" ? "created" : "pending_manual_approval",
+    paymentStatus: "created",
     createdAt: now,
     updatedAt: now,
   };
@@ -166,11 +114,11 @@ export async function createCheckoutOrder(params: {
     currency: "INR",
     gateway,
     gatewayOrderId,
-    razorpayKeyId: razorpayReady ? process.env.RAZORPAY_KEY_ID?.trim() : undefined,
+    razorpayKeyId: getRazorpayPublicKeyId(),
     razorpayConfigured: razorpayReady,
     configurationMessage: razorpayReady
       ? undefined
-      : "Razorpay API credentials (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET) are not configured yet. Pending order saved for architecture verification or manual UPI/bank approval.",
+      : "Razorpay API credentials (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET) are not configured yet.",
   };
 }
 
@@ -238,43 +186,4 @@ export async function verifyAndCaptureRazorpayPayment(params: {
     alreadyProcessed: false,
     enrollmentId: enrollment.enrollmentId,
   };
-}
-
-export async function approveManualPayment(params: {
-  paymentId: string;
-  adminId?: ObjectId | null;
-}): Promise<{ enrollmentId: string }> {
-  if (!ObjectId.isValid(params.paymentId)) {
-    throw new Error("Invalid paymentId.");
-  }
-  const db = await getDb();
-  const now = new Date();
-  const payment = await db.collection<PaymentDocument>("payments").findOneAndUpdate(
-    {
-      _id: new ObjectId(params.paymentId),
-      paymentStatus: "pending_manual_approval",
-    },
-    {
-      $set: {
-        paymentStatus: "captured",
-        approvedByAdminId: params.adminId ?? null,
-        verifiedAt: now,
-        updatedAt: now,
-      },
-    },
-    { returnDocument: "after" }
-  );
-
-  if (!payment) {
-    throw new Error("Pending manual payment not found or already processed.");
-  }
-
-  const enrollment = await activateEnrollmentForVerifiedPayment({
-    studentId: payment.studentId,
-    courseId: payment.courseId,
-    batchId: payment.batchId,
-    paymentId: payment._id!,
-  });
-
-  return { enrollmentId: enrollment.enrollmentId };
 }

@@ -35,7 +35,6 @@ export default function AdminPaymentsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [approvingId, setApprovingId] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -59,25 +58,11 @@ export default function AdminPaymentsPage() {
     loadData();
   }, [loadData]);
 
-  const handleApproveManual = async (paymentId: string) => {
-    setApprovingId(paymentId);
-    try {
-      const res = await fetch(`/api/admin/payments/${paymentId}/approve`, {
-        method: "POST",
-      });
-      if (res.ok) {
-        loadData();
-      }
-    } finally {
-      setApprovingId(null);
-    }
-  };
-
   return (
     <div className="space-y-6">
       <PageHeader
         title="Payments & Revenue"
-        description="Review Razorpay transactions, verify manual UPI/bank transfers, and track revenue."
+        description="Review Razorpay transactions and track revenue."
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -111,7 +96,6 @@ export default function AdminPaymentsPage() {
         >
           <option value="All">All Payment Statuses</option>
           <option value="captured">Captured / Paid</option>
-          <option value="pending_manual_approval">Pending Manual Approval</option>
           <option value="created">Created / Unpaid</option>
           <option value="failed">Failed</option>
           <option value="refunded">Refunded</option>
@@ -139,7 +123,6 @@ export default function AdminPaymentsPage() {
                   <th className="py-3 px-4">Transaction ID</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
@@ -167,20 +150,6 @@ export default function AdminPaymentsPage() {
                     </td>
                     <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
                       {new Date(p.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      {p.paymentStatus === "pending_manual_approval" ? (
-                        <button
-                          type="button"
-                          disabled={approvingId === p.id}
-                          onClick={() => handleApproveManual(p.id)}
-                          className="px-3 py-1.5 rounded-lg bg-[#2458CC] hover:bg-[#09265D] text-white text-[11px] font-semibold disabled:opacity-50 cursor-pointer"
-                        >
-                          {approvingId === p.id ? "Approving…" : "Approve & Enrol"}
-                        </button>
-                      ) : (
-                        <span className="text-slate-300">—</span>
-                      )}
                     </td>
                   </tr>
                 ))}

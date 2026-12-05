@@ -11,6 +11,8 @@ import { listBatchesForCourse } from "@/features/batches/services/batch.service"
 import { recordAuditLog } from "@/services/audit.service";
 import type { CourseStatus } from "@/models/course";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }
