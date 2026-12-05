@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { getDb } from "@/lib/mongodb";
 import { getBetterAuthSecret } from "@/lib/env";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import type { EmailOtpDocument } from "@/models/emailOtp";
 import { recordAuditLog } from "@/services/audit.service";
 
@@ -85,6 +85,7 @@ export async function POST(request: Request) {
     }
 
     // 4. Create Better Auth user (role defaults to 'student' and cannot be overridden)
+    const auth = await getAuth();
     const signUpResult = await auth.api.signUpEmail({
       body: {
         email,

@@ -11,6 +11,7 @@ function resetClientState(): void {
   globalForMongo._mongoClient = undefined;
   globalForMongo._mongoClientPromise = undefined;
   globalForMongo._mongoIndexesEnsured = undefined;
+  (globalThis as { _betterAuth?: unknown })._betterAuth = undefined;
 }
 
 function createClient(): MongoClient {

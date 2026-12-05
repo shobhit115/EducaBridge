@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { ObjectId } from "mongodb";
 import { requireAdmin } from "@/lib/auth/session";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import { getDb } from "@/lib/mongodb";
 import { sendTeacherCredentialsEmail } from "@/lib/email/mailer";
 import { upsertUserProfile } from "@/services/user.service";
@@ -36,6 +36,7 @@ export async function POST(request: Request) {
     const password = generatePassword();
 
     // 1. Create Better Auth user
+    const auth = await getAuth();
     const signUpResult = await auth.api.signUpEmail({
       body: {
         email: normalizedEmail,
