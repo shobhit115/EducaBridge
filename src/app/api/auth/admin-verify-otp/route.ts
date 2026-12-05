@@ -35,11 +35,14 @@ export async function POST(request: Request) {
     // Generate signed admin session token
     const token = createAdminToken(email);
 
-    // Set HTTP-only secure cookie
+    // Set HTTP-only secure cookie (allow HTTP on localhost/127.0.0.1 for local `next start` testing)
+    const isHttps =
+      request.url.startsWith("https://") ||
+      request.headers.get("x-forwarded-proto") === "https";
     const cookieStore = await cookies();
     cookieStore.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       sameSite: "lax",
       path: "/",
       maxAge: 7 * 24 * 60 * 60, // 7 days

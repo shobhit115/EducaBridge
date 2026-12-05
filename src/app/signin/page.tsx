@@ -19,12 +19,11 @@ import {
   Loader2,
 } from "lucide-react";
 import Logo from "@/components/layout/Logo";
-import { createClient } from "@/lib/supabase/client";
+import { authClient } from "@/lib/auth-client";
 
 function AuthCard() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const supabase = createClient();
 
   const queryMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
   const [userSelectedMode, setUserSelectedMode] = useState<"signin" | "signup" | null>(null);
@@ -70,29 +69,28 @@ function AuthCard() {
         }
       } catch { /* no admin session */ }
 
-      // 2. Check Supabase student/teacher session
+      // 2. Check Better Auth student/teacher session
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("role")
-            .eq("id", user.id)
-            .single();
-
-          if (profile?.role === "teacher") {
-            router.replace("/teacher/dashboard");
-          } else {
-            router.replace("/student/dashboard");
+        const meRes = await fetch("/api/auth/me");
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          if (meData.authenticated && meData.user) {
+            if (meData.user.role === "admin") {
+              router.replace("/admin/dashboard");
+            } else if (meData.user.role === "teacher") {
+              router.replace("/teacher/dashboard");
+            } else {
+              router.replace("/student/dashboard");
+            }
+            return;
           }
-          return;
         }
-      } catch { /* no supabase session */ }
+      } catch { /* no better-auth session */ }
 
       setSessionChecked(true);
     }
     checkExistingSessions();
-  }, [router, supabase]);
+  }, [router]);
 
   const resetFeedback = () => {
     setErrorMsg(null);
@@ -109,7 +107,7 @@ function AuthCard() {
   };
 
   // =========================================================================
-  // 1. SIGN IN HANDLER (Admin 2FA Verification OR Student Supabase Auth)
+  // 1. SIGN IN HANDLER (Admin 2FA Verification OR Student/Teacher Better Auth)
   // =========================================================================
   const handleSignInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,29 +149,32 @@ function AuthCard() {
       console.error("Admin login check error:", adminErr);
     }
 
-    // 1B. Student Supabase Auth login
-    const { data, error } = await supabase.auth.signInWithPassword({
+    // 1B. Student/Teacher Better Auth login
+    const { error } = await authClient.signIn.email({
       email: normalizedEmail,
       password: signInPassword,
     });
 
     if (error) {
       setLoading(false);
-      setErrorMsg(error.message);
+      setErrorMsg(error.message || "Invalid email or password.");
       return;
     }
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", data.user.id)
-      .single();
+    let role = "student";
+    try {
+      const meRes = await fetch("/api/auth/me");
+      if (meRes.ok) {
+        const meData = await meRes.json();
+        role = meData.user?.role || "student";
+      }
+    } catch { /* default student */ }
 
     setLoading(false);
 
-    if (profile?.role === "admin") {
+    if (role === "admin") {
       router.push("/admin/dashboard");
-    } else if (profile?.role === "teacher") {
+    } else if (role === "teacher") {
       router.push("/teacher/dashboard");
     } else {
       router.push("/student/dashboard");
@@ -310,8 +311,8 @@ function AuthCard() {
     setOtpStep(true);
     setInfoMsg(`We sent a 6-digit verification code to ${normalizedEmail}.`);
 
-    // Account is now created & verified; establish client session
-    const { error: loginError } = await supabase.auth.signInWithPassword({
+    // Account is now created & verified; establish client session via Better Auth
+    const { error: loginError } = await authClient.signIn.email({
       email: normalizedEmail,
       password: signUpPassword,
     });

@@ -16,7 +16,7 @@ export const adminOtpMap =
 
 function getSecretKey(): string {
   return (
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.BETTER_AUTH_SECRET ||
     process.env.ADMIN_PASSWORD ||
     "educabridge-admin-security-secret"
   );

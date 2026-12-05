@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/mongodb";
+import { getBetterAuthSecret } from "@/lib/env";
+import { auth } from "@/lib/auth";
+import type { EmailOtpDocument } from "@/models/emailOtp";
+import { recordAuditLog } from "@/services/audit.service";
 
-function hashOtp(email: string, otp: string) {
+function hashOtp(email: string, otp: string): string {
   return crypto
     .createHash("sha256")
-    .update(`${email}:${otp}:${process.env.SUPABASE_SERVICE_ROLE_KEY}`)
+    .update(`${email}:${otp}:${getBetterAuthSecret()}`)
     .digest("hex");
 }
 
@@ -33,22 +37,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabaseAdmin = createAdminClient();
+    const db = await getDb();
+    const otpsCollection = db.collection<EmailOtpDocument>("emailOtps");
 
     // 1. Fetch stored OTP record
-    const { data: record, error: fetchError } = await supabaseAdmin
-      .from("email_otps")
-      .select("*")
-      .eq("email", email)
-      .maybeSingle();
-
-    if (fetchError) {
-      console.error("OTP lookup error:", fetchError);
-      return NextResponse.json(
-        { error: `Database error: ${fetchError.message}` },
-        { status: 500 }
-      );
-    }
+    const record = await otpsCollection.findOne({ email });
 
     if (!record) {
       return NextResponse.json(
@@ -58,8 +51,8 @@ export async function POST(request: Request) {
     }
 
     // 2. Check expiration and attempt limit
-    if (new Date(record.expires_at).getTime() < Date.now()) {
-      await supabaseAdmin.from("email_otps").delete().eq("email", email);
+    if (record.expiresAt.getTime() < Date.now()) {
+      await otpsCollection.deleteOne({ email });
       return NextResponse.json(
         { error: "This verification code has expired. Please request a new one." },
         { status: 400 }
@@ -67,7 +60,7 @@ export async function POST(request: Request) {
     }
 
     if (record.attempts >= 5) {
-      await supabaseAdmin.from("email_otps").delete().eq("email", email);
+      await otpsCollection.deleteOne({ email });
       return NextResponse.json(
         { error: "Too many incorrect attempts. Please request a new verification code." },
         { status: 429 }
@@ -75,53 +68,59 @@ export async function POST(request: Request) {
     }
 
     // 3. Constant-time hash comparison
-    const expectedBuffer = Buffer.from(record.otp_hash, "hex");
+    const expectedBuffer = Buffer.from(record.otpHash, "hex");
     const providedBuffer = Buffer.from(hashOtp(email, otp), "hex");
     const isValid =
       expectedBuffer.length === providedBuffer.length &&
       crypto.timingSafeEqual(expectedBuffer, providedBuffer);
 
     if (!isValid) {
-      await supabaseAdmin
-        .from("email_otps")
-        .update({ attempts: record.attempts + 1 })
-        .eq("email", email);
-
+      await otpsCollection.updateOne({ email }, { $inc: { attempts: 1 }, $set: { updatedAt: new Date() } });
       return NextResponse.json(
         { error: "Incorrect verification code. Please try again." },
         { status: 400 }
       );
     }
 
-    // 4. Create confirmed Supabase user FIRST (triggers public.profiles insert)
-    const { error: createError } = await supabaseAdmin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: {
-        full_name: fullName,
+    // 4. Create Better Auth user (role defaults to 'student' and cannot be overridden)
+    const signUpResult = await auth.api.signUpEmail({
+      body: {
+        email,
+        password,
+        name: fullName,
         phone,
-        preferred_language: preferredLanguage,
+        preferredLanguage,
       },
     });
 
-    if (createError) {
-      console.error("Supabase createUser error:", createError);
+    if (!signUpResult?.user) {
       return NextResponse.json(
-        { error: createError.message },
+        { error: "Failed to create student account." },
         { status: 400 }
       );
     }
 
+    // Mark emailVerified = true in Better Auth `user` collection since OTP was verified
+    await db.collection("user").updateOne(
+      { email },
+      { $set: { emailVerified: true, updatedAt: new Date() } }
+    );
+
     // 5. Consume OTP only after user creation succeeds
-    await supabaseAdmin.from("email_otps").delete().eq("email", email);
+    await otpsCollection.deleteOne({ email });
+
+    await recordAuditLog({
+      actorEmail: email,
+      actorRole: "student",
+      action: "student.registered",
+      targetCollection: "users",
+      targetId: signUpResult.user.id,
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error("verify-otp error:", err);
-    return NextResponse.json(
-      { error: "Account verification failed. Please try again." },
-      { status: 500 }
-    );
+    const message = err instanceof Error ? err.message : "Account verification failed. Please try again.";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

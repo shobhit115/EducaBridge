@@ -108,7 +108,7 @@ export default function CookiePolicyPage() {
                         <code className="text-[#09265D] bg-white px-1.5 py-0.5 rounded border border-slate-200">educabridge_admin_session</code>: A signed HTTP-only cryptographic token verifying admin 2FA verification.
                       </li>
                       <li>
-                        <code className="text-[#09265D] bg-white px-1.5 py-0.5 rounded border border-slate-200">sb-*-auth-token</code>: Supabase authentication cookies preserving verified student and instructor logins.
+                        <code className="text-[#09265D] bg-white px-1.5 py-0.5 rounded border border-slate-200">better-auth.session_token</code>: Better Auth session cookies preserving verified student and instructor logins.
                       </li>
                     </ul>
                   </div>

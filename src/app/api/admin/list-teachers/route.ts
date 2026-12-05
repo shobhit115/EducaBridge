@@ -1,29 +1,24 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { verifyAdminToken, ADMIN_COOKIE_NAME } from "@/lib/auth/adminSession";
+import { requireAdmin } from "@/lib/auth/session";
+import { listUsersByRole } from "@/services/user.service";
 
 export async function GET() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  const session = verifyAdminToken(token);
-  if (!session.valid) {
+  const admin = await requireAdmin();
+  if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const supabase = createAdminClient();
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id, full_name, email, phone, preferred_language")
-      .eq("role", "teacher")
-      .order("full_name");
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    return NextResponse.json({ teachers: data || [] });
+    const teachers = await listUsersByRole("teacher");
+    return NextResponse.json({
+      teachers: teachers.map((t) => ({
+        id: t._id!.toHexString(),
+        full_name: t.fullName,
+        email: t.email,
+        phone: t.phone ?? null,
+        preferred_language: t.preferredLanguage,
+      })),
+    });
   } catch (err) {
     console.error("list-teachers error:", err);
     return NextResponse.json({ error: "Internal server error." }, { status: 500 });

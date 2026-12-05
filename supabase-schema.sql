@@ -47,6 +47,9 @@ create policy "Users can read own profile"
   on public.profiles for select using (auth.uid() = id);
 create policy "Users can update own profile"
   on public.profiles for update using (auth.uid() = id);
+create policy "Authenticated users can read teacher profiles"
+  on public.profiles for select
+  using (role = 'teacher');
 -- Allow service-role to manage all (used by admin APIs)
 create policy "Service role full access on profiles"
   on public.profiles using (true) with check (true);

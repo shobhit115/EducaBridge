@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getDb } from "@/lib/mongodb";
+import { getBetterAuthSecret } from "@/lib/env";
 import { sendVerificationOtpEmail } from "@/lib/email/mailer";
+import type { EmailOtpDocument } from "@/models/emailOtp";
+import type { UserDocument } from "@/models/user";
 
-function hashOtp(email: string, otp: string) {
+function hashOtp(email: string, otp: string): string {
   return crypto
     .createHash("sha256")
-    .update(`${email}:${otp}:${process.env.SUPABASE_SERVICE_ROLE_KEY}`)
+    .update(`${email}:${otp}:${getBetterAuthSecret()}`)
     .digest("hex");
 }
 
@@ -39,22 +42,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabaseAdmin = createAdminClient();
+    const db = await getDb();
 
-    // 1. Check if email is already registered
-    const { data: exists, error: checkError } = await supabaseAdmin.rpc(
-      "email_already_registered",
-      { check_email: email }
-    );
+    // 1. Check if email is already registered in users or Better Auth user collection
+    const [existingAppUser, existingAuthUser] = await Promise.all([
+      db.collection<UserDocument>("users").findOne({ email }),
+      db.collection("user").findOne({ email }),
+    ]);
 
-    if (checkError) {
-      return NextResponse.json(
-        { error: "Unable to verify email availability." },
-        { status: 500 }
-      );
-    }
-
-    if (exists) {
+    if (existingAppUser || existingAuthUser) {
       return NextResponse.json(
         { error: "An account with this email already exists. Please sign in instead." },
         { status: 409 }
@@ -62,15 +58,10 @@ export async function POST(request: Request) {
     }
 
     // 2. Enforce a 30-second cooldown between OTP requests
-    const { data: existingOtp } = await supabaseAdmin
-      .from("email_otps")
-      .select("created_at")
-      .eq("email", email)
-      .maybeSingle();
+    const existingOtp = await db.collection<EmailOtpDocument>("emailOtps").findOne({ email });
 
     if (existingOtp) {
-      const elapsedSeconds =
-        (Date.now() - new Date(existingOtp.created_at).getTime()) / 1000;
+      const elapsedSeconds = (Date.now() - existingOtp.createdAt.getTime()) / 1000;
       if (elapsedSeconds < 30) {
         return NextResponse.json(
           { error: `Please wait ${Math.ceil(30 - elapsedSeconds)}s before requesting a new code.` },
@@ -82,29 +73,26 @@ export async function POST(request: Request) {
     // 3. Generate cryptographically secure 6-digit OTP and store SHA-256 hash
     const otp = crypto.randomInt(100000, 1000000).toString();
     const otpHash = hashOtp(email, otp);
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const now = new Date();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-    const { error: upsertError } = await supabaseAdmin
-      .from("email_otps")
-      .upsert(
-        {
+    await db.collection<EmailOtpDocument>("emailOtps").updateOne(
+      { email },
+      {
+        $set: {
           email,
-          otp_hash: otpHash,
-          expires_at: expiresAt,
+          otpHash,
+          fullName,
+          expiresAt,
           attempts: 0,
-          created_at: new Date().toISOString(),
+          createdAt: now,
+          updatedAt: now,
         },
-        { onConflict: "email" }
-      );
+      },
+      { upsert: true }
+    );
 
-    if (upsertError) {
-      return NextResponse.json(
-        { error: "Failed to generate verification code." },
-        { status: 500 }
-      );
-    }
-
-    // 4. Send email via your own Nodemailer SMTP server
+    // 4. Send email via modular mailer (Resend or Nodemailer SMTP)
     await sendVerificationOtpEmail(email, fullName, otp);
 
     return NextResponse.json({ success: true });

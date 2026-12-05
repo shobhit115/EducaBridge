@@ -55,7 +55,7 @@ export default function PrivacyPage() {
                   </div>
                   <div className="flex items-start gap-2.5">
                     <Lock className="w-4 h-4 text-[#2458CC] shrink-0 mt-0.5" />
-                    <span>Row Level Security (RLS) and encrypted database records via Supabase PostgreSQL.</span>
+                    <span>Role-based access control and encrypted database records via MongoDB.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
                     <Eye className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
                   We collaborate only with reputable, enterprise-grade cloud partners under strict confidentiality agreements:
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-sm text-slate-600">
-                  <li><strong>Supabase / PostgreSQL:</strong> Secure encrypted cloud database and user authentication.</li>
+                  <li><strong>MongoDB &amp; Better Auth:</strong> Secure encrypted database and user authentication.</li>
                   <li><strong>Google Workspace / Meet:</strong> Secure video communication for interactive language classes.</li>
                   <li><strong>Nodemailer / Secure SMTP:</strong> Automated dispatch of account verification codes and cohort notifications.</li>
                 </ul>

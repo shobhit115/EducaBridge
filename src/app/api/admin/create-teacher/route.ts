@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import crypto from "crypto";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { verifyAdminToken, ADMIN_COOKIE_NAME } from "@/lib/auth/adminSession";
+import { ObjectId } from "mongodb";
+import { requireAdmin } from "@/lib/auth/session";
+import { auth } from "@/lib/auth";
+import { getDb } from "@/lib/mongodb";
 import { sendTeacherCredentialsEmail } from "@/lib/email/mailer";
+import { upsertUserProfile } from "@/services/user.service";
+import { recordAuditLog } from "@/services/audit.service";
 
 function generatePassword(length = 12): string {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!";
@@ -13,11 +16,8 @@ function generatePassword(length = 12): string {
 }
 
 export async function POST(request: Request) {
-  // Guard: only logged-in admin can call this
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  const session = verifyAdminToken(token);
-  if (!session.valid) {
+  const admin = await requireAdmin();
+  if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -27,43 +27,58 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Full name and email are required." }, { status: 400 });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const trimmedName = String(fullName).trim();
+    const preferredLanguage = String(language || "French").trim();
+    const trimmedPhone = phone ? String(phone).trim() : "";
     const password = generatePassword();
-    const supabase = createAdminClient();
 
-    // 1. Create Supabase auth user
-    const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-      email: normalizedEmail,
-      password,
-      email_confirm: true,
-      user_metadata: {
-        full_name: fullName.trim(),
-        phone: phone || "",
-        preferred_language: language || "French",
+    // 1. Create Better Auth user
+    const signUpResult = await auth.api.signUpEmail({
+      body: {
+        email: normalizedEmail,
+        password,
+        name: trimmedName,
+        phone: trimmedPhone,
+        preferredLanguage,
       },
     });
 
-    if (authError) {
-      return NextResponse.json({ error: authError.message }, { status: 400 });
+    if (!signUpResult?.user) {
+      return NextResponse.json({ error: "Failed to create teacher account." }, { status: 400 });
     }
 
-    // 2. Upsert profile with role = teacher
-    const { error: profileError } = await supabase.from("profiles").upsert({
-      id: authData.user.id,
-      full_name: fullName.trim(),
+    // 2. Promote role to 'teacher' in Better Auth `user` collection and `users` collection
+    const db = await getDb();
+    const authUserFilter = ObjectId.isValid(signUpResult.user.id)
+      ? { _id: new ObjectId(signUpResult.user.id) }
+      : { email: normalizedEmail };
+
+    await db.collection("user").updateOne(authUserFilter, {
+      $set: { role: "teacher", emailVerified: true, updatedAt: new Date() },
+    });
+
+    const teacherDoc = await upsertUserProfile({
+      authUserId: signUpResult.user.id,
+      fullName: trimmedName,
       email: normalizedEmail,
-      phone: phone || null,
-      preferred_language: language || "French",
+      phone: trimmedPhone,
+      preferredLanguage,
       role: "teacher",
     });
 
-    if (profileError) {
-      console.error("Profile upsert error:", profileError);
-    }
+    await recordAuditLog({
+      actorEmail: admin.email,
+      actorRole: "admin",
+      action: "admin.create_teacher",
+      targetCollection: "users",
+      targetId: teacherDoc._id?.toHexString(),
+      metadata: { teacherEmail: normalizedEmail, preferredLanguage },
+    });
 
     // 3. Email credentials to the teacher
     try {
-      await sendTeacherCredentialsEmail(normalizedEmail, fullName.trim(), password);
+      await sendTeacherCredentialsEmail(normalizedEmail, trimmedName, password);
     } catch (mailErr) {
       console.error("Failed to send teacher credentials email:", mailErr);
     }
@@ -71,13 +86,14 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       teacher: {
-        id: authData.user.id,
+        id: teacherDoc._id?.toHexString() ?? signUpResult.user.id,
         email: normalizedEmail,
-        fullName: fullName.trim(),
+        fullName: trimmedName,
       },
     });
   } catch (err) {
     console.error("create-teacher error:", err);
-    return NextResponse.json({ error: "Internal server error." }, { status: 500 });
+    const message = err instanceof Error ? err.message : "Internal server error.";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }
