@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { TeacherSessionDTO } from "@/features/teacher/types/teacher.types";
 import { StatusBadge } from "@/components/student/shared/StatusBadge";
+import { toast } from "@/lib/toast";
 
 type TeacherScheduleTab = "upcoming" | "past" | "daily" | "weekly" | "monthly";
 
@@ -45,7 +46,6 @@ export default function TeacherSchedulePage() {
   const [tab, setTab] = useState<TeacherScheduleTab>("upcoming");
   const [anchorDate, setAnchorDate] = useState<Date>(() => new Date());
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Edit / Notes / Conduct / Cancel Modal
   const [selected, setSelected] = useState<TeacherSessionDTO | null>(null);
@@ -69,11 +69,10 @@ export default function TeacherSchedulePage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    setErrorMsg(null);
     try {
       const res = await fetch("/api/teacher/schedule");
       if (!res.ok) {
-        setErrorMsg("Failed to load teaching schedule.");
+        toast.error("Failed to load teaching schedule.");
         return;
       }
       const data = await res.json();
@@ -84,7 +83,7 @@ export default function TeacherSchedulePage() {
         setNewBatchId(bList[0].id);
       }
     } catch {
-      setErrorMsg("Network error loading teaching schedule.");
+      toast.error("Network error loading teaching schedule.");
     } finally {
       setLoading(false);
     }
@@ -192,8 +191,20 @@ export default function TeacherSchedulePage() {
       });
       if (res.ok) {
         setSelected(null);
+        toast.success(
+          opts.cancel
+            ? "Class session cancelled."
+            : opts.markConducted
+            ? "Session marked as conducted."
+            : "Session updated successfully."
+        );
         load();
+      } else {
+        const json = await res.json().catch(() => ({}));
+        toast.error(json.error || "Failed to update session.");
       }
+    } catch {
+      toast.error("Network error updating session.");
     } finally {
       setSaving(false);
     }
@@ -222,8 +233,14 @@ export default function TeacherSchedulePage() {
         setNewTopic("");
         setNewScheduledAt("");
         setNewMeetingUrl("");
+        toast.success("New class session scheduled.");
         load();
+      } else {
+        const json = await res.json().catch(() => ({}));
+        toast.error(json.error || "Failed to schedule class session.");
       }
+    } catch {
+      toast.error("Network error scheduling class session.");
     } finally {
       setCreating(false);
     }
@@ -312,12 +329,6 @@ export default function TeacherSchedulePage() {
           </div>
         )}
       </div>
-
-      {errorMsg && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
-          {errorMsg}
-        </div>
-      )}
 
       {loading ? (
         <div className="py-16 text-center">

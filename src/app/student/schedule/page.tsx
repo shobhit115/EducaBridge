@@ -17,6 +17,7 @@ import type { StudentClassSessionDTO } from "@/features/student/types/student.ty
 import { StudentPageHeader } from "@/components/student/shared/StudentPageHeader";
 import { EmptyState } from "@/components/student/shared/EmptyState";
 import { StatusBadge } from "@/components/student/shared/StatusBadge";
+import { toast } from "@/lib/toast";
 
 type StudentCalendarView = "agenda" | "daily" | "weekly" | "monthly";
 
@@ -41,7 +42,6 @@ export default function StudentSchedulePage() {
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [batches, setBatches] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [view, setView] = useState<StudentCalendarView>("agenda");
   const [anchorDate, setAnchorDate] = useState<Date>(() => new Date());
@@ -51,11 +51,10 @@ export default function StudentSchedulePage() {
 
   useEffect(() => {
     async function load() {
-      setErrorMsg(null);
       try {
         const res = await fetch("/api/student/schedule");
         if (!res.ok) {
-          setErrorMsg("Unable to load your class schedule right now.");
+          toast.error("Unable to load your class schedule right now.");
           return;
         }
         const data = await res.json();
@@ -63,7 +62,7 @@ export default function StudentSchedulePage() {
         setCourses(data.courses || []);
         setBatches(data.batches || []);
       } catch {
-        setErrorMsg("Network error loading your schedule.");
+        toast.error("Network error loading your schedule.");
       } finally {
         setLoading(false);
       }
@@ -224,12 +223,6 @@ export default function StudentSchedulePage() {
           </div>
         )}
       </div>
-
-      {errorMsg && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
-          {errorMsg}
-        </div>
-      )}
 
       {loading ? (
         <div className="py-16 text-center">

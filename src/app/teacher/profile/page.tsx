@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import type { TeacherBatchDTO } from "@/features/teacher/types/teacher.types";
 import { StatusBadge } from "@/components/student/shared/StatusBadge";
+import { toast } from "@/lib/toast";
 
 export default function TeacherProfilePage() {
   const [fullName, setFullName] = useState("");
@@ -14,7 +15,6 @@ export default function TeacherProfilePage() {
   const [batches, setBatches] = useState<TeacherBatchDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -39,14 +39,20 @@ export default function TeacherProfilePage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setSaved(false);
     try {
       const res = await fetch("/api/teacher/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fullName, phone }),
       });
-      if (res.ok) setSaved(true);
+      if (res.ok) {
+        toast.success("Profile updated successfully.");
+      } else {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Unable to update profile.");
+      }
+    } catch {
+      toast.error("Network error updating profile.");
     } finally {
       setSaving(false);
     }
@@ -88,12 +94,6 @@ export default function TeacherProfilePage() {
         onSubmit={handleSave}
         className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4 text-xs"
       >
-        {saved && (
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4" />
-            Profile updated.
-          </div>
-        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block font-semibold text-slate-600 mb-1">Full Name</label>

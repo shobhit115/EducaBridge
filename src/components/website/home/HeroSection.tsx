@@ -159,7 +159,7 @@ export default function HeroSection() {
               }`}
             >
               <Link
-                href="/contact"
+                href="/contact?tab=demo"
                 className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#1F56D1] hover:bg-[#1743AA] text-white text-sm sm:text-[15px] font-bold shadow-sm transition-all active:scale-[0.98]"
               >
                 <span>Book Free Demo</span>

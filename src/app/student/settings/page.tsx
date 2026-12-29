@@ -1,27 +1,26 @@
 "use client";
 
 import React, { useState } from "react";
-import { Lock, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { Lock, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { StudentPageHeader } from "@/components/student/shared/StudentPageHeader";
+import { toast } from "@/lib/toast";
 
 export default function StudentAccountSettingsPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMsg(null);
 
     if (newPassword.length < 8) {
-      setMsg({ type: "err", text: "New password must be at least 8 characters." });
+      toast.error("New password must be at least 8 characters.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setMsg({ type: "err", text: "New passwords do not match." });
+      toast.error("New passwords do not match.");
       return;
     }
 
@@ -34,9 +33,9 @@ export default function StudentAccountSettingsPage() {
       });
 
       if (error) {
-        setMsg({ type: "err", text: error.message || "Unable to update password." });
+        toast.error(error.message || "Unable to update password.");
       } else {
-        setMsg({ type: "ok", text: "Password updated successfully." });
+        toast.success("Password updated successfully.");
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
@@ -61,23 +60,6 @@ export default function StudentAccountSettingsPage() {
           <Lock className="w-4 h-4 text-[#2458CC]" />
           <h2>Change Password</h2>
         </div>
-
-        {msg && (
-          <div
-            className={`p-3 rounded-xl flex items-center gap-2 text-xs font-semibold ${
-              msg.type === "ok"
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-red-50 text-red-700 border border-red-200"
-            }`}
-          >
-            {msg.type === "ok" ? (
-              <CheckCircle2 className="w-4 h-4" />
-            ) : (
-              <AlertCircle className="w-4 h-4" />
-            )}
-            <span>{msg.text}</span>
-          </div>
-        )}
 
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1">

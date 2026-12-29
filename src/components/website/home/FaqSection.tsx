@@ -226,11 +226,11 @@ export default function FaqSection() {
 
         {/* Desktop: Left Tags | Right Exclusive FAQ Accordion */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Left Column: Topic Tags */}
+          {/* Left Column: Topic Tags (clean 2x2 grid on mobile, vertical list on desktop) */}
           <div
             role="group"
             aria-label="Filter FAQs by topic"
-            className="lg:col-span-4 flex flex-wrap lg:flex-col gap-2.5"
+            className="lg:col-span-4 grid grid-cols-2 lg:flex lg:flex-col gap-2.5"
           >
             {FAQ_CATEGORIES.map((category) => {
               const active = activeCategory === category;
@@ -242,7 +242,7 @@ export default function FaqSection() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => handleTagClick(category)}
-                  className={`relative flex items-center justify-between gap-3 px-4 py-2.5 lg:py-3.5 rounded-full lg:rounded-2xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+                  className={`relative min-h-[46px] flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 lg:py-3.5 rounded-2xl text-left text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
                     isBursting ? "z-30" : "z-0"
                   } ${
                     active
@@ -251,9 +251,9 @@ export default function FaqSection() {
                   }`}
                 >
                   {isBursting && <BubbleBurst triggerKey={tagBurst.count} />}
-                  <span>{category}</span>
+                  <span className="leading-tight">{category}</span>
                   <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
                       active
                         ? "bg-[#1953D1]/10 text-[#1953D1]"
                         : "bg-white/10 text-sky-200"

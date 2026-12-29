@@ -2,13 +2,12 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
-  CheckCircle2,
-  AlertCircle,
   Edit3,
   History,
   Loader2,
   X,
 } from "lucide-react";
+import { toast } from "@/lib/toast";
 import type {
   AttendanceRosterStudent,
   AttendanceSessionDetail,
@@ -37,8 +36,6 @@ export function AttendanceMarkingSheet({ detail, onRefresh }: AttendanceMarkingS
     setRows(detail.students);
   }, [detail.students]);
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [showAbsentConfirm, setShowAbsentConfirm] = useState(false);
 
@@ -86,8 +83,6 @@ export function AttendanceMarkingSheet({ detail, onRefresh }: AttendanceMarkingS
 
   const handleSubmitAttendance = async () => {
     setShowSubmitConfirm(false);
-    setErrorMsg(null);
-    setSuccessMsg(null);
     setSubmitting(true);
 
     try {
@@ -107,13 +102,13 @@ export function AttendanceMarkingSheet({ detail, onRefresh }: AttendanceMarkingS
       );
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Failed to submit attendance.");
+        toast.error(data.error || "Failed to submit attendance.");
       } else {
-        setSuccessMsg("Attendance submitted and recorded successfully.");
+        toast.success("Attendance submitted and recorded successfully.");
         onRefresh();
       }
     } catch {
-      setErrorMsg("Network error submitting attendance.");
+      toast.error("Network error submitting attendance.");
     } finally {
       setSubmitting(false);
     }
@@ -123,7 +118,6 @@ export function AttendanceMarkingSheet({ detail, onRefresh }: AttendanceMarkingS
     e.preventDefault();
     if (!correctingRow) return;
     setCorrecting(true);
-    setErrorMsg(null);
 
     try {
       const res = await fetch(
@@ -140,13 +134,15 @@ export function AttendanceMarkingSheet({ detail, onRefresh }: AttendanceMarkingS
       );
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Unable to apply attendance correction.");
+        toast.error(data.error || "Unable to apply attendance correction.");
       } else {
         setCorrectingRow(null);
         setCorrectionReason("");
-        setSuccessMsg("Attendance correction recorded with audit trail.");
+        toast.success("Attendance correction recorded with audit trail.");
         onRefresh();
       }
+    } catch {
+      toast.error("Network error applying attendance correction.");
     } finally {
       setCorrecting(false);
     }
@@ -177,20 +173,6 @@ export function AttendanceMarkingSheet({ detail, onRefresh }: AttendanceMarkingS
           </div>
         )}
       </div>
-
-      {errorMsg && (
-        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {successMsg && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{successMsg}</span>
-        </div>
-      )}
 
       {/* Summary Counts */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">

@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Loader2,
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Calendar,
@@ -12,6 +11,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { toast } from "@/lib/toast";
 import type {
   BatchDTO,
   BatchStatus,
@@ -116,7 +116,6 @@ export function BatchForm({
   const [plannedSessions, setPlannedSessions] = useState<PlannedSessionPreview[]>([]);
 
   const [saving, setSaving] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const weeklyValidation = useMemo(
     () => validateWeeklySchedule(weeklySchedule, sessionsPerWeek),
@@ -213,18 +212,17 @@ export function BatchForm({
   };
 
   const goNext = () => {
-    setErrorMsg(null);
     if (step === 1) {
       if (batchName.trim().length < 2) {
-        setErrorMsg("Batch name must be at least 2 characters.");
+        toast.error("Batch name must be at least 2 characters.");
         return;
       }
       if (!startDate || !endDate) {
-        setErrorMsg("Start date and end date are required.");
+        toast.error("Start date and end date are required.");
         return;
       }
       if (new Date(endDate) < new Date(startDate)) {
-        setErrorMsg("End date cannot be before start date.");
+        toast.error("End date cannot be before start date.");
         return;
       }
       setStep(2);
@@ -233,7 +231,7 @@ export function BatchForm({
 
     if (step === 2) {
       if (!weeklyValidation.valid) {
-        setErrorMsg(weeklyValidation.error);
+        toast.error(weeklyValidation.error || "Please complete the weekly schedule.");
         return;
       }
       if (plannedSessions.length === 0) {
@@ -245,11 +243,11 @@ export function BatchForm({
 
     if (step === 3) {
       if (plannedSessions.length === 0) {
-        setErrorMsg("At least one class session must be planned before confirming.");
+        toast.error("At least one class session must be planned before confirming.");
         return;
       }
       if (detectPlannedOverlaps(plannedSessions).length > 0) {
-        setErrorMsg("Please resolve overlapping sessions before continuing.");
+        toast.error("Please resolve overlapping sessions before continuing.");
         return;
       }
       setStep(4);
@@ -258,7 +256,6 @@ export function BatchForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
 
     if (
       isEdit &&
@@ -324,15 +321,16 @@ export function BatchForm({
 
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Failed to save batch.");
+        toast.error(data.error || "Failed to save batch.");
         setSaving(false);
         return;
       }
 
       setSaving(false);
+      toast.success(isEdit ? "Batch updated successfully." : "Batch and schedule created.");
       onSuccess();
     } catch {
-      setErrorMsg("Network error while saving batch.");
+      toast.error("Network error while saving batch.");
       setSaving(false);
     }
   };
@@ -355,13 +353,6 @@ export function BatchForm({
             Open Full Schedule Manager →
           </Link>
         </div>
-
-        {errorMsg && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -516,13 +507,6 @@ export function BatchForm({
           </button>
         ))}
       </div>
-
-      {errorMsg && (
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
 
       {/* STEP 1: Batch Details */}
       {step === 1 && (

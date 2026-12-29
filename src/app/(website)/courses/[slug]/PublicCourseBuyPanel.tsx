@@ -137,7 +137,7 @@ export default function PublicCourseBuyPanel({
 
       <div className="pt-3 border-t border-slate-100">
         <Link
-          href="/contact"
+          href="/contact?tab=demo"
           className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-[#09265D] transition-colors"
         >
           <Calendar className="w-3.5 h-3.5 text-[#2458CC]" />

@@ -9,6 +9,8 @@ import TestimonialsSection from "@/components/website/home/TestimonialsSection";
 import FaqSection from "@/components/website/home/FaqSection";
 import CtaBanner from "@/components/website/home/CtaBanner";
 
+export const dynamic = "force-static";
+
 export default function HomePage() {
   return (
     <div className="bg-white overflow-x-clip">

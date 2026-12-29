@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import { toast } from "@/lib/toast";
 import { WelcomeHeader } from "@/components/admin/dashboard/WelcomeHeader";
 import { StatsGrid, type OverviewKpis } from "@/components/admin/dashboard/StatsGrid";
 import { AnalyticsCharts } from "@/components/admin/dashboard/AnalyticsCharts";
@@ -56,20 +57,22 @@ interface OverviewResponse {
 export default function AdminDashboardPage() {
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const loadOverview = useCallback(async () => {
     setLoading(true);
-    setErrorMsg(null);
+    setLoadFailed(false);
     try {
       const res = await fetch("/api/admin/overview");
       if (!res.ok) {
-        setErrorMsg("Unable to load dashboard analytics.");
+        setLoadFailed(true);
+        toast.error("Unable to load dashboard analytics.");
       } else {
         setData(await res.json());
       }
     } catch {
-      setErrorMsg("Network error loading dashboard overview.");
+      setLoadFailed(true);
+      toast.error("Network error loading dashboard overview.");
     } finally {
       setLoading(false);
     }
@@ -83,18 +86,14 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <WelcomeHeader adminEmail={data?.adminEmail || "Admin"} />
 
-      {errorMsg && (
-        <div className="flex items-center justify-between p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
-          </div>
+      {loadFailed && !data && !loading && (
+        <div className="flex items-center justify-end">
           <button
             type="button"
             onClick={loadOverview}
-            className="inline-flex items-center gap-1 font-semibold underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-[#09265D] hover:bg-slate-50 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Retry
+            <RefreshCw className="w-3.5 h-3.5" /> Retry Loading Analytics
           </button>
         </div>
       )}

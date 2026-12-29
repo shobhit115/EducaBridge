@@ -19,6 +19,7 @@ import {
 import { PageHeader } from "@/components/admin/shared/PageHeader";
 import { StatCard } from "@/components/admin/shared/StatCard";
 import { StatusBadge } from "@/components/admin/shared/StatusBadge";
+import { toast } from "@/lib/toast";
 
 interface BatchDetailPayload {
   batch: {
@@ -80,8 +81,6 @@ export default function AdminBatchDetailPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [monthFilter, setMonthFilter] = useState("all");
   const [tab, setTab] = useState<"all" | "upcoming" | "past" | "calendar">("all");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [errMsg, setErrMsg] = useState<string | null>(null);
 
   // Modals
   const [extendDate, setExtendDate] = useState("");
@@ -144,8 +143,6 @@ export default function AdminBatchDetailPage() {
 
   const handleTeacherChange = async (newTeacherId: string) => {
     setSaving(true);
-    setMsg(null);
-    setErrMsg(null);
     try {
       const res = await fetch(`/api/admin/batches/${batchId}`, {
         method: "PATCH",
@@ -153,9 +150,14 @@ export default function AdminBatchDetailPage() {
         body: JSON.stringify({ teacherId: newTeacherId || null }),
       });
       if (res.ok) {
-        setMsg("Assigned teacher updated.");
+        toast.success("Assigned teacher updated.");
         load();
+      } else {
+        const json = await res.json().catch(() => ({}));
+        toast.error(json.error || "Failed to update assigned teacher.");
       }
+    } catch {
+      toast.error("Network error updating teacher.");
     } finally {
       setSaving(false);
     }
@@ -164,7 +166,6 @@ export default function AdminBatchDetailPage() {
   const handleExtend = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setErrMsg(null);
     try {
       const res = await fetch(`/api/admin/batches/${batchId}`, {
         method: "PATCH",
@@ -173,12 +174,14 @@ export default function AdminBatchDetailPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setErrMsg(json.error || "Failed to extend batch.");
+        toast.error(json.error || "Failed to extend batch.");
       } else {
         setShowExtend(false);
-        setMsg(`Batch extended — ${json.sessionsAdded} new session(s) generated.`);
+        toast.success(`Batch extended — ${json.sessionsAdded} new session(s) generated.`);
         load();
       }
+    } catch {
+      toast.error("Network error extending batch.");
     } finally {
       setSaving(false);
     }
@@ -187,7 +190,6 @@ export default function AdminBatchDetailPage() {
   const handleMarkHoliday = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setErrMsg(null);
     try {
       const res = await fetch(`/api/admin/batches/${batchId}`, {
         method: "PATCH",
@@ -196,13 +198,15 @@ export default function AdminBatchDetailPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setErrMsg(json.error || "Failed to mark holiday.");
+        toast.error(json.error || "Failed to mark holiday.");
       } else {
         setShowHoliday(false);
         setHolidayDate("");
-        setMsg(`Holiday marked (${json.cancelledSessions} scheduled session(s) cancelled).`);
+        toast.success(`Holiday marked (${json.cancelledSessions} scheduled session(s) cancelled).`);
         load();
       }
+    } catch {
+      toast.error("Network error marking holiday.");
     } finally {
       setSaving(false);
     }
@@ -211,7 +215,6 @@ export default function AdminBatchDetailPage() {
   const handleAddExtra = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setErrMsg(null);
     try {
       const res = await fetch("/api/admin/sessions", {
         method: "POST",
@@ -225,14 +228,16 @@ export default function AdminBatchDetailPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setErrMsg(json.error || "Failed to add extra class.");
+        toast.error(json.error || "Failed to add extra class.");
       } else {
         setShowExtra(false);
         setExtraTitle("");
         setExtraAt("");
-        setMsg("Extra class added to batch schedule.");
+        toast.success("Extra class added to batch schedule.");
         load();
       }
+    } catch {
+      toast.error("Network error adding extra class.");
     } finally {
       setSaving(false);
     }
@@ -254,9 +259,14 @@ export default function AdminBatchDetailPage() {
       });
       if (res.ok) {
         setEditingSess(null);
-        setMsg("Session rescheduled and enrolled students notified.");
+        toast.success("Session rescheduled and enrolled students notified.");
         load();
+      } else {
+        const json = await res.json().catch(() => ({}));
+        toast.error(json.error || "Failed to reschedule session.");
       }
+    } catch {
+      toast.error("Network error rescheduling session.");
     } finally {
       setSaving(false);
     }
@@ -271,9 +281,14 @@ export default function AdminBatchDetailPage() {
         body: JSON.stringify({ sessionId, status: "cancelled" }),
       });
       if (res.ok) {
-        setMsg("Session cancelled (historical record preserved).");
+        toast.success("Session cancelled (historical record preserved).");
         load();
+      } else {
+        const json = await res.json().catch(() => ({}));
+        toast.error(json.error || "Failed to cancel session.");
       }
+    } catch {
+      toast.error("Network error cancelling session.");
     } finally {
       setSaving(false);
     }
@@ -331,17 +346,6 @@ export default function AdminBatchDetailPage() {
           </div>
         }
       />
-
-      {msg && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
-          {msg}
-        </div>
-      )}
-      {errMsg && (
-        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-          {errMsg}
-        </div>
-      )}
 
       {/* Batch Overview Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">

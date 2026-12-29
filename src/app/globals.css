@@ -178,6 +178,43 @@ body {
   }
 }
 
+/* Global Toast Notifications */
+@keyframes ebToastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ebToastShrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.eb-toast-enter {
+  animation: ebToastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.eb-toast-progress {
+  animation-name: ebToastShrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-toast-enter {
+    animation: none;
+  }
+}
+
 /* Native <details> Accordion (Modern Web Guidance pattern) */
 .eb-faq details {
   border-radius: 1rem;

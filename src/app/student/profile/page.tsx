@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { StudentPageHeader } from "@/components/student/shared/StudentPageHeader";
+import { toast } from "@/lib/toast";
 
 export default function StudentProfilePage() {
   const [fullName, setFullName] = useState("");
@@ -13,7 +14,6 @@ export default function StudentProfilePage() {
   const [summary, setSummary] = useState({ activeCount: 0, completedCount: 0 });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -38,7 +38,6 @@ export default function StudentProfilePage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setMsg(null);
     try {
       const res = await fetch("/api/student/profile", {
         method: "PATCH",
@@ -47,10 +46,12 @@ export default function StudentProfilePage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setMsg({ type: "err", text: data.error || "Update failed." });
+        toast.error(data.error || "Update failed.");
       } else {
-        setMsg({ type: "ok", text: "Profile updated successfully." });
+        toast.success("Profile updated successfully.");
       }
+    } catch {
+      toast.error("Network error updating profile.");
     } finally {
       setSaving(false);
     }
@@ -102,23 +103,6 @@ export default function StudentProfilePage() {
         onSubmit={handleSave}
         className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4 text-xs sm:text-sm"
       >
-        {msg && (
-          <div
-            className={`p-3 rounded-xl flex items-center gap-2 text-xs font-semibold ${
-              msg.type === "ok"
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-red-50 text-red-700 border border-red-200"
-            }`}
-          >
-            {msg.type === "ok" ? (
-              <CheckCircle2 className="w-4 h-4" />
-            ) : (
-              <AlertCircle className="w-4 h-4" />
-            )}
-            <span>{msg.text}</span>
-          </div>
-        )}
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>

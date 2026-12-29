@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { StudentEnrollmentDTO } from "@/features/enrollments/types/enrollment.types";
 import { StatusBadge } from "@/components/student/shared/StatusBadge";
+import { toast } from "@/lib/toast";
 
 interface CourseLearningResponse {
   enrollment: StudentEnrollmentDTO;
@@ -65,12 +66,15 @@ export default function StudentEnrolledCourseDetailPage({
         const res = await fetch(`/api/student/courses/${encodeURIComponent(id)}`);
         const data = await res.json();
         if (!res.ok) {
-          setErrorMsg(data.error || "Access denied.");
+          const message = data.error || "Access denied.";
+          setErrorMsg(message);
+          toast.error(message);
         } else {
           setDetail(data);
         }
       } catch {
         setErrorMsg("Failed to load course.");
+        toast.error("Failed to load course.");
       } finally {
         setLoading(false);
       }

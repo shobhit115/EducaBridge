@@ -8,11 +8,10 @@ import {
   Eye,
   Plus,
   Trash2,
-  AlertCircle,
-  CheckCircle2,
   Loader2,
   X,
 } from "lucide-react";
+import { toast } from "@/lib/toast";
 import type {
   CourseDTO,
   CourseLanguage,
@@ -86,8 +85,6 @@ export function CourseForm({ mode, initialCourse }: CourseFormProps) {
   const [status, setStatus] = useState<CourseStatus>(initialCourse?.status ?? "draft");
 
   const [saving, setSaving] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
 
   const handleTitleChange = (val: string) => {
@@ -98,8 +95,6 @@ export function CourseForm({ mode, initialCourse }: CourseFormProps) {
   };
 
   const submitCourse = async (targetStatus: CourseStatus) => {
-    setErrorMsg(null);
-    setSuccessMsg(null);
     setSaving(true);
 
     try {
@@ -148,13 +143,13 @@ export function CourseForm({ mode, initialCourse }: CourseFormProps) {
 
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Failed to save course.");
+        toast.error(data.error || "Failed to save course.");
         setSaving(false);
         return;
       }
 
       setStatus(targetStatus);
-      setSuccessMsg(
+      toast.success(
         targetStatus === "published"
           ? "Course published successfully!"
           : "Course saved as draft."
@@ -168,27 +163,13 @@ export function CourseForm({ mode, initialCourse }: CourseFormProps) {
         router.refresh();
       }
     } catch {
-      setErrorMsg("Network error while saving course.");
+      toast.error("Network error while saving course.");
       setSaving(false);
     }
   };
 
   return (
     <div className="space-y-6">
-      {errorMsg && (
-        <div className="flex items-start gap-2.5 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {successMsg && (
-        <div className="flex items-start gap-2.5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-medium">
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{successMsg}</span>
-        </div>
-      )}
-
       {/* 1. Basic Information */}
       <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
         <h2 className="text-base font-extrabold text-[#09265D]">1. Basic Information</h2>

@@ -1,9 +1,10 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { listCourses } from "@/features/courses/services/course.service";
 import PublicCoursesCatalog from "./PublicCoursesCatalog";
+import { CoursesCatalogSkeleton } from "./CoursesCatalogSkeleton";
 import RevealPart from "./RevealPart";
 import BridgeOverSeaSection from "@/components/website/home/BridgeOverSeaSection";
 
@@ -106,13 +107,7 @@ export default async function CoursesPage() {
             </p>
           </div>
         ) : (
-          <Suspense
-            fallback={
-              <div className="py-16 text-center">
-                <Loader2 className="w-7 h-7 animate-spin text-[#2458CC] mx-auto" />
-              </div>
-            }
-          >
+          <Suspense fallback={<CoursesCatalogSkeleton />}>
             <PublicCoursesCatalog courses={courses} />
           </Suspense>
         )}
@@ -130,7 +125,7 @@ export default async function CoursesPage() {
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/contact"
+              href="/contact?tab=demo"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#2458CC] hover:bg-[#09265D] text-white font-bold text-sm transition-colors"
             >
               <span>Book a Free Demo</span>

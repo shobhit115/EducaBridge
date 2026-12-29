@@ -7,6 +7,7 @@ import { StatCard } from "@/components/admin/shared/StatCard";
 import { StatusBadge } from "@/components/admin/shared/StatusBadge";
 import { TableSkeleton } from "@/components/admin/shared/LoadingSkeleton";
 import { EmptyState } from "@/components/admin/shared/EmptyState";
+import { toast } from "@/lib/toast";
 
 interface EnrollmentRow {
   id: string;
@@ -26,7 +27,6 @@ export default function AdminEnrollmentsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -51,17 +51,21 @@ export default function AdminEnrollmentsPage() {
   }, [loadData]);
 
   const handleStatusChange = async (enrollmentId: string, nextStatus: string) => {
-    setErrorMsg(null);
-    const res = await fetch("/api/admin/enrollments", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ enrollmentId, enrollmentStatus: nextStatus }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setErrorMsg(data.error || "Unable to update enrolment status.");
-    } else {
-      loadData();
+    try {
+      const res = await fetch("/api/admin/enrollments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enrollmentId, enrollmentStatus: nextStatus }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Unable to update enrolment status.");
+      } else {
+        toast.success("Enrolment status updated.");
+        loadData();
+      }
+    } catch {
+      toast.error("Network error updating enrolment status.");
     }
   };
 
@@ -78,12 +82,6 @@ export default function AdminEnrollmentsPage() {
         <StatCard label="Pending" value={summary.pending} icon={Clock} loading={loading} />
         <StatCard label="Completed" value={summary.completed} icon={Award} loading={loading} />
       </div>
-
-      {errorMsg && (
-        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-          {errorMsg}
-        </div>
-      )}
 
       <div className="bg-white rounded-xl border border-slate-200/80 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="relative">

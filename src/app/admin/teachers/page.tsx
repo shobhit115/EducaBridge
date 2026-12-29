@@ -7,6 +7,7 @@ import { StatCard } from "@/components/admin/shared/StatCard";
 import { StatusBadge } from "@/components/admin/shared/StatusBadge";
 import { TableSkeleton } from "@/components/admin/shared/LoadingSkeleton";
 import { EmptyState } from "@/components/admin/shared/EmptyState";
+import { toast } from "@/lib/toast";
 import type { BatchDTO } from "@/features/batches/types/batch.types";
 
 interface TeacherRow {
@@ -31,7 +32,6 @@ export default function AdminTeachersPage() {
     language: "French",
   });
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
   const [selectedTeacher, setSelectedTeacher] = useState<TeacherRow | null>(null);
 
   const loadData = useCallback(async () => {
@@ -75,7 +75,6 @@ export default function AdminTeachersPage() {
   const handleCreateTeacher = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setFeedback(null);
     try {
       const res = await fetch("/api/admin/create-teacher", {
         method: "POST",
@@ -84,12 +83,15 @@ export default function AdminTeachersPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setFeedback(data.error || "Failed to add teacher.");
+        toast.error(data.error || "Failed to add teacher.");
       } else {
         setShowAddModal(false);
         setNewTeacher({ fullName: "", email: "", phone: "", language: "French" });
+        toast.success("Teacher created and credentials emailed.");
         loadData();
       }
+    } catch {
+      toast.error("Network error while adding teacher.");
     } finally {
       setSaving(false);
     }
@@ -222,9 +224,6 @@ export default function AdminTeachersPage() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            {feedback && (
-              <p className="p-2.5 rounded-lg bg-red-50 text-red-700 text-xs">{feedback}</p>
-            )}
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
               <input

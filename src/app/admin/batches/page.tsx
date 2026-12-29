@@ -21,6 +21,7 @@ import { StatusBadge } from "@/components/admin/shared/StatusBadge";
 import { TableSkeleton } from "@/components/admin/shared/LoadingSkeleton";
 import { EmptyState } from "@/components/admin/shared/EmptyState";
 import { BatchForm } from "@/features/batches/components/BatchForm";
+import { toast } from "@/lib/toast";
 import type { BatchDTO } from "@/features/batches/types/batch.types";
 import type { CourseDTO } from "@/features/courses/types/course.types";
 
@@ -82,7 +83,6 @@ export default function AdminBatchesPage() {
   const [newSessAt, setNewSessAt] = useState("");
   const [newSessDuration, setNewSessDuration] = useState(60);
   const [sessSaving, setSessSaving] = useState(false);
-  const [sessError, setSessError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -151,7 +151,6 @@ export default function AdminBatchesPage() {
   const openSessionsModal = async (batch: AdminBatchRow) => {
     setSessionsBatch(batch);
     setSessionsLoading(true);
-    setSessError(null);
     try {
       const res = await fetch(`/api/admin/sessions?batchId=${encodeURIComponent(batch.id)}`);
       if (res.ok) {
@@ -167,7 +166,6 @@ export default function AdminBatchesPage() {
     e.preventDefault();
     if (!sessionsBatch || !newSessTitle.trim() || !newSessAt) return;
     setSessSaving(true);
-    setSessError(null);
     try {
       const res = await fetch("/api/admin/sessions", {
         method: "POST",
@@ -181,12 +179,15 @@ export default function AdminBatchesPage() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setSessError(json.error || "Failed to create session.");
+        toast.error(json.error || "Failed to create session.");
         return;
       }
       setNewSessTitle("");
       setNewSessAt("");
+      toast.success("Class session added.");
       openSessionsModal(sessionsBatch);
+    } catch {
+      toast.error("Network error creating session.");
     } finally {
       setSessSaving(false);
     }
@@ -201,9 +202,15 @@ export default function AdminBatchesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId, status: "cancelled" }),
       });
-      if (res.ok) {
-        openSessionsModal(sessionsBatch);
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        toast.error(json.error || "Failed to cancel session.");
+        return;
       }
+      toast.success("Class session cancelled.");
+      openSessionsModal(sessionsBatch);
+    } catch {
+      toast.error("Network error cancelling session.");
     } finally {
       setSessSaving(false);
     }
@@ -508,12 +515,6 @@ export default function AdminBatchesPage() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            {sessError && (
-              <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700">
-                {sessError}
-              </div>
-            )}
 
             <form
               onSubmit={handleCreateAdminSession}

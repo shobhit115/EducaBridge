@@ -3,10 +3,11 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, AlertCircle, CheckCircle2, Loader2, CreditCard } from "lucide-react";
+import { ArrowLeft, Loader2, CreditCard } from "lucide-react";
 import { StudentPageHeader } from "@/components/student/shared/StudentPageHeader";
 import { CheckoutSummary } from "@/features/payments/components/CheckoutSummary";
 import type { CheckoutOrderDTO } from "@/features/payments/types/payment.types";
+import { toast } from "@/lib/toast";
 
 declare global {
   interface Window {
@@ -23,19 +24,16 @@ function CheckoutContent() {
   const [order, setOrder] = useState<CheckoutOrderDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   useEffect(() => {
     async function initOrder() {
       if (!courseId || !batchId) {
-        setErrorMsg("Missing course or batch selection.");
+        toast.error("Missing course or batch selection.");
         setLoading(false);
         return;
       }
 
       setLoading(true);
-      setErrorMsg(null);
       try {
         const res = await fetch("/api/payments/create-order", {
           method: "POST",
@@ -45,13 +43,13 @@ function CheckoutContent() {
 
         const data = await res.json();
         if (!res.ok) {
-          setErrorMsg(data.error || "Unable to initialize checkout.");
+          toast.error(data.error || "Unable to initialize checkout.");
           setOrder(null);
         } else {
           setOrder(data.order);
         }
       } catch {
-        setErrorMsg("Network error initializing checkout.");
+        toast.error("Network error initializing checkout.");
       } finally {
         setLoading(false);
       }
@@ -66,7 +64,6 @@ function CheckoutContent() {
     }
 
     setProcessing(true);
-    setErrorMsg(null);
 
     if (!window.Razorpay) {
       await new Promise<void>((resolve, reject) => {
@@ -76,7 +73,7 @@ function CheckoutContent() {
         script.onerror = () => reject(new Error("Failed to load Razorpay SDK"));
         document.body.appendChild(script);
       }).catch((err) => {
-        setErrorMsg(err.message);
+        toast.error(err.message);
         setProcessing(false);
       });
     }
@@ -102,9 +99,10 @@ function CheckoutContent() {
         });
         const verifyData = await verifyRes.json();
         if (verifyRes.ok && verifyData.success) {
+          toast.success("Payment verified. Redirecting to your course…");
           router.push(`/student/my-courses/${verifyData.enrollmentId}`);
         } else {
-          setErrorMsg(verifyData.error || "Payment verification failed.");
+          toast.error(verifyData.error || "Payment verification failed.");
           setProcessing(false);
         }
       },
@@ -130,20 +128,6 @@ function CheckoutContent() {
         title="Secure Checkout"
         description="Complete your payment to activate your batch seat."
       />
-
-      {errorMsg && (
-        <div className="flex items-start gap-2.5 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {infoMsg && (
-        <div className="flex items-start gap-2.5 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-medium">
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{infoMsg}</span>
-        </div>
-      )}
 
       {loading ? (
         <div className="py-16 text-center">

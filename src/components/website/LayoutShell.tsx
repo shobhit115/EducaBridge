@@ -5,7 +5,7 @@ import Navbar from "@/components/website/Navbar";
 import Footer from "@/components/website/Footer";
 
 const DASHBOARD_PREFIXES = ["/admin", "/student", "/teacher"];
-const SEA_FLOOR_PATHS = new Set(["/", "/courses", "/about", "/contact"]);
+const SEA_FLOOR_PATHS = new Set(["/", "/courses", "/about", "/contact", "/signin"]);
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
