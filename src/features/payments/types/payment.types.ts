@@ -1,9 +1,13 @@
-import type { PaymentGateway, PaymentStatus } from "@/models/payment";
+import type {
+  PaymentEnvironment,
+  PaymentGateway,
+  PaymentStatus,
+} from "@/models/payment";
 
-export type { PaymentGateway, PaymentStatus };
+export type { PaymentEnvironment, PaymentGateway, PaymentStatus };
 
 export interface CheckoutOrderDTO {
-  paymentId: string;
+  paymentId?: string;
   courseId: string;
   courseTitle: string;
   batchId: string;
@@ -11,8 +15,19 @@ export interface CheckoutOrderDTO {
   amount: number;
   currency: "INR";
   gateway: PaymentGateway;
+  environment: PaymentEnvironment;
   gatewayOrderId?: string;
-  razorpayKeyId?: string;
-  razorpayConfigured: boolean;
+  paymentSessionId?: string;
+  cashfreeConfigured: boolean;
   configurationMessage?: string;
+}
+
+export interface PaymentVerificationResult {
+  status: PaymentStatus;
+  gatewayPaymentStatus: string;
+  alreadyProcessed: boolean;
+  enrollmentId?: string;
+  gatewayOrderId: string;
+  gatewayPaymentId?: string;
+  message?: string;
 }

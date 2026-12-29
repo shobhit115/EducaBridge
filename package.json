@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:payments": "node --test tests/cashfree.test.mjs",
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
+    "@cashfreepayments/cashfree-js": "^1.0.7",
     "better-auth": "^1.7.29",
     "lucide-react": "^1.77.0",
     "mongodb": "^7.10.0",

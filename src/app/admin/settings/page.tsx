@@ -19,7 +19,9 @@ interface SettingsPayload {
   };
   payments: {
     gateway: string;
-    razorpayConfigured: boolean;
+    environment: string;
+    apiVersion: string;
+    cashfreeConfigured: boolean;
     webhookConfigured: boolean;
     supportedMethods: string[];
   };
@@ -131,8 +133,12 @@ export default function AdminSettingsPage() {
                 <h2>Payment Settings</h2>
               </div>
               <StatusBadge
-                status={settings.payments.razorpayConfigured ? "connected" : "pending"}
-                label={settings.payments.razorpayConfigured ? "Razorpay Ready" : "Keys Not Set"}
+                status={settings.payments.cashfreeConfigured ? "connected" : "pending"}
+                label={
+                  settings.payments.cashfreeConfigured
+                    ? `Cashfree Ready (${settings.payments.environment})`
+                    : "Keys Not Set"
+                }
               />
             </div>
             <dl className="space-y-2 text-xs">
@@ -141,9 +147,21 @@ export default function AdminSettingsPage() {
                 <dd className="font-semibold text-[#09265D]">{settings.payments.gateway}</dd>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <dt className="text-slate-500">Webhook Secret</dt>
+                <dt className="text-slate-500">Environment</dt>
+                <dd className="font-semibold text-[#09265D] capitalize">
+                  {settings.payments.environment}
+                </dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">API Version</dt>
+                <dd className="font-mono text-[11px] text-[#09265D]">
+                  {settings.payments.apiVersion}
+                </dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Webhook Verification</dt>
                 <dd className="font-semibold text-[#09265D]">
-                  {settings.payments.webhookConfigured ? "Configured" : "Not Configured"}
+                  {settings.payments.webhookConfigured ? "HMAC-SHA256 Active" : "Awaiting Credentials"}
                 </dd>
               </div>
               <div className="py-1.5">

@@ -53,6 +53,9 @@ export async function GET(request: Request) {
         amount: p.amount,
         currency: p.currency,
         gateway: p.gateway,
+        gatewayEnvironment: p.gatewayEnvironment || "sandbox",
+        gatewayOrderId: p.gatewayOrderId || "—",
+        cfOrderId: p.cfOrderId || "—",
         paymentMethod: p.paymentMethod || p.gateway,
         gatewayTransactionId: p.gatewayPaymentId || p.gatewayOrderId || "—",
         paymentStatus: p.paymentStatus,
@@ -69,6 +72,7 @@ export async function GET(request: Request) {
         ["created", "pending"].includes(r.paymentStatus)
       ).length,
       failed: rows.filter((r) => r.paymentStatus === "failed").length,
+      cancelled: rows.filter((r) => r.paymentStatus === "cancelled").length,
       refunded: rows.filter((r) => r.paymentStatus === "refunded").length,
     };
 

@@ -23,8 +23,19 @@ export function CheckoutSummary({ order }: { order: CheckoutOrderDTO }) {
         </div>
         <div className="flex justify-between">
           <span className="text-slate-500">Payment Method</span>
-          <span className="font-semibold text-slate-700 uppercase text-xs">{order.gateway}</span>
+          <span className="font-semibold text-slate-700 uppercase text-xs">
+            {order.gateway}
+            {order.environment === "sandbox" ? " (Sandbox)" : ""}
+          </span>
         </div>
+        {order.gatewayOrderId && (
+          <div className="flex justify-between gap-3">
+            <span className="text-slate-500">Order Ref</span>
+            <span className="font-mono text-[11px] text-slate-600 truncate">
+              {order.gatewayOrderId}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-between">

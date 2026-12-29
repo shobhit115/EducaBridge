@@ -77,7 +77,7 @@ const FAQS: FaqItem[] = [
   {
     category: "Payments & Access",
     q: "What payment methods are accepted?",
-    a: "Payments are processed securely through Razorpay in INR, supporting UPI, debit/credit cards, and net banking.",
+    a: "Payments are processed securely through Cashfree in INR, supporting UPI, debit/credit cards, net banking, and wallets.",
   },
   {
     category: "Payments & Access",

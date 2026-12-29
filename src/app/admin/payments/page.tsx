@@ -62,7 +62,7 @@ export default function AdminPaymentsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Payments & Revenue"
-        description="Review Razorpay transactions and track revenue."
+        description="Review Cashfree transactions and track revenue."
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -96,8 +96,10 @@ export default function AdminPaymentsPage() {
         >
           <option value="All">All Payment Statuses</option>
           <option value="captured">Captured / Paid</option>
+          <option value="pending">Pending</option>
           <option value="created">Created / Unpaid</option>
           <option value="failed">Failed</option>
+          <option value="cancelled">Cancelled / Dropped</option>
           <option value="refunded">Refunded</option>
         </select>
       </div>

@@ -75,65 +75,67 @@ export default function HeroSection() {
           <div className="lg:col-span-6 xl:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left">
             {/* Headline matching reference */}
             <h1
-              className={`font-black text-[#09265D] tracking-[-0.03em] leading-[1.08] text-[clamp(2.4rem,1.8rem+2.8vw,3.85rem)] transition-all duration-700 ease-out ${
+              className={`font-black text-[#09265D] tracking-[-0.03em] leading-[1.2] sm:leading-[1.12] text-[clamp(1.95rem,1.3rem+3.3vw,3.85rem)] transition-all duration-700 ease-out ${
                 isMounted
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
               }`}
             >
-              Say{" "}
-              <span className="relative inline-block pr-1">
-                <span
-                  style={{ fontFamily: "var(--font-script), cursive" }}
-                  className="font-bold text-[1.18em] leading-none text-transparent bg-clip-text bg-[linear-gradient(95deg,#2458CC_0%,#5B6FD6_45%,#E08B5E_100%)]"
-                >
-                  Bonjour
-                </span>
-                {/* Hand-drawn underline stroke */}
-                <svg
-                  viewBox="0 0 180 14"
-                  fill="none"
-                  aria-hidden="true"
-                  className="w-full h-3 -mt-1.5 sm:-mt-2 block"
-                  preserveAspectRatio="none"
-                >
-                  <path
-                    d="M3 10 Q88 2 177 8"
-                    stroke="url(#eb-hero-underline)"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                  <defs>
-                    <linearGradient id="eb-hero-underline" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#2458CC" />
-                      <stop offset="60%" stopColor="#7C85DC" />
-                      <stop offset="100%" stopColor="#E69A72" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                {/* Playful curved arrow flick (desktop/tablet) */}
-                <svg
-                  viewBox="0 0 42 28"
-                  fill="none"
-                  aria-hidden="true"
-                  className="hidden sm:block absolute -top-5 -right-7 w-9 h-6 text-[#2458CC]"
-                >
-                  <path
-                    d="M3 24 C11 10 24 6 38 11"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M31 5 L39 11 L30 16"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>{" "}
-              to
+              <span className="whitespace-nowrap">
+                Say{" "}
+                <span className="relative inline-block px-0.5 sm:pr-1 align-baseline">
+                  <span
+                    style={{ fontFamily: "var(--font-script), cursive" }}
+                    className="inline-block px-1 -mx-1 font-bold text-[1.16em] leading-[0.95] text-transparent bg-clip-text bg-[linear-gradient(95deg,#2458CC_0%,#5B6FD6_45%,#E08B5E_100%)]"
+                  >
+                    Bonjour
+                  </span>
+                  {/* Hand-drawn underline stroke (positioned out of flow so wrapping stays aligned) */}
+                  <svg
+                    viewBox="0 0 180 14"
+                    fill="none"
+                    aria-hidden="true"
+                    className="absolute left-0 right-0 -bottom-1 sm:-bottom-1.5 w-full h-2 sm:h-3 pointer-events-none"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M3 10 Q88 2 177 8"
+                      stroke="url(#eb-hero-underline)"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
+                    <defs>
+                      <linearGradient id="eb-hero-underline" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#2458CC" />
+                        <stop offset="60%" stopColor="#7C85DC" />
+                        <stop offset="100%" stopColor="#E69A72" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  {/* Playful curved arrow flick (desktop/tablet) */}
+                  <svg
+                    viewBox="0 0 42 28"
+                    fill="none"
+                    aria-hidden="true"
+                    className="hidden sm:block absolute -top-5 -right-7 w-9 h-6 text-[#2458CC]"
+                  >
+                    <path
+                      d="M3 24 C11 10 24 6 38 11"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M31 5 L39 11 L30 16"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>{" "}
+                to
+              </span>
               <br />
               your next chapter.
             </h1>

@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/mongodb";
-import { isRazorpayConfigured } from "@/features/payments/services/payment.service";
+import {
+  getCashfreeApiVersion,
+  getCashfreeEnvironment,
+  isCashfreeConfigured,
+} from "@/features/payments/services/payment.service";
 
 export const dynamic = "force-dynamic";
 
@@ -41,10 +45,12 @@ export async function GET() {
       requirePaymentVerificationBeforeAccess: true,
     },
     payments: {
-      gateway: "Razorpay",
-      razorpayConfigured: isRazorpayConfigured(),
-      webhookConfigured: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET?.trim()),
-      supportedMethods: ["Razorpay (UPI, Cards, NetBanking)"],
+      gateway: "Cashfree",
+      environment: getCashfreeEnvironment(),
+      apiVersion: getCashfreeApiVersion(),
+      cashfreeConfigured: isCashfreeConfigured(),
+      webhookConfigured: isCashfreeConfigured(),
+      supportedMethods: ["Cashfree Hosted Checkout (UPI, Cards, NetBanking, Wallets)"],
     },
     email: {
       provider: resendConfigured ? "Resend" : smtpConfigured ? "Nodemailer SMTP" : "Not Configured",
