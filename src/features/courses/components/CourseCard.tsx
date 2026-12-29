@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { Clock, Globe2, Award, Users, ArrowRight } from "lucide-react";
+import { Clock, Globe2, Users, ArrowRight } from "lucide-react";
 import type { CourseDTO } from "../types/course.types";
+import { getLanguageVisual } from "../constants/language-visuals";
 
 interface CourseCardProps {
   course: CourseDTO;
@@ -10,90 +11,107 @@ interface CourseCardProps {
 
 export function CourseCard({ course, href }: CourseCardProps) {
   const hasOpenBatches = (course.openBatchCount ?? 0) > 0;
+  const visual = getLanguageVisual(course.language, course.title);
 
   return (
-    <div className="group bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:border-[#2458CC]/30 transition-all flex flex-col">
-      <div className="relative h-44 bg-gradient-to-br from-[#09265D] via-[#1946a8] to-[#2458CC] overflow-hidden">
-        {course.thumbnail ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={course.thumbnail}
-            alt={course.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-white/90 p-6 text-center">
-            <Globe2 className="w-10 h-10 mb-2 text-blue-200" />
-            <span className="text-xs font-bold uppercase tracking-widest text-blue-100">
-              {course.language}
+    <article
+      className={`group relative rounded-3xl border border-slate-200/80 ${visual.hoverBorder} ${visual.cardBg} p-5 sm:p-6 shadow-xs hover:shadow-xl hover:shadow-[#09265D]/[0.07] hover:-translate-y-1 transition-all duration-300 overflow-clip flex flex-col justify-between gap-4`}
+    >
+      {/* Upper Row: Course Info (Left) + Blended Landmark SVG (Right) */}
+      <div className="flex items-stretch justify-between gap-3">
+        <div className="relative z-10 flex-1 min-w-0 space-y-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+            <span
+              className={`font-bold uppercase tracking-wider ${visual.accentText}`}
+            >
+              {course.language} · {course.level}
             </span>
+            {course.isFeatured && (
+              <span className="font-bold text-amber-700">· Featured</span>
+            )}
           </div>
-        )}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#09265D] text-[11px] font-bold shadow-xs">
-            {course.language}
-          </span>
-          <span className="px-2.5 py-1 rounded-full bg-[#09265D]/85 text-white text-[11px] font-bold backdrop-blur-xs">
-            {course.level}
-          </span>
-        </div>
-        {course.isFeatured && (
-          <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-400 text-[#09265D] text-[10px] font-black uppercase tracking-wider">
-            Featured
-          </span>
-        )}
-      </div>
 
-      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-[11px] font-bold text-[#2458CC] uppercase tracking-wider">
-            <Award className="w-3.5 h-3.5" />
-            <span>{course.courseType}</span>
-            {course.examType && <span>• {course.examType}</span>}
-          </div>
-          <h3 className="text-lg font-extrabold text-[#09265D] leading-snug line-clamp-2">
-            {course.title}
+          <h3 className="text-lg font-black text-[#09265D] leading-snug tracking-tight line-clamp-2">
+            <Link href={href} className="hover:text-[#2458CC] transition-colors">
+              {course.title}
+            </Link>
           </h3>
+
           <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
             {course.shortDescription}
           </p>
-        </div>
 
-        <div className="space-y-4 pt-2 border-t border-slate-100">
-          <div className="flex items-center justify-between text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1.5 font-medium">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 pt-1 text-xs font-medium text-slate-600">
+            <span className="inline-flex items-center gap-1">
               <Clock className="w-3.5 h-3.5 text-[#2458CC]" />
               {course.courseDuration} {course.durationUnit}
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 font-bold ${
+              className={`inline-flex items-center gap-1 font-semibold ${
                 hasOpenBatches ? "text-emerald-700" : "text-amber-700"
               }`}
             >
               <Users className="w-3.5 h-3.5" />
               {hasOpenBatches
-                ? `${course.openBatchCount} open batch${course.openBatchCount === 1 ? "" : "es"}`
+                ? `${course.openBatchCount} open`
                 : "No open batches"}
             </span>
           </div>
-
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-[11px] text-slate-400 font-semibold uppercase">Course Fee</p>
-              <p className="text-lg font-black text-[#09265D]">
-                ₹{course.basePrice.toLocaleString("en-IN")}
-              </p>
-            </div>
-            <Link
-              href={href}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2458CC] hover:bg-[#09265D] text-white text-xs font-bold transition-colors shadow-xs"
-            >
-              <span>View Details</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
         </div>
+
+        {/* Right-Side Blended Landmark SVG */}
+        <Link
+          href={href}
+          aria-hidden="true"
+          tabIndex={-1}
+          className="relative z-0 w-24 sm:w-28 shrink-0 self-end -mr-2 -mb-1 flex items-end justify-end"
+        >
+          {visual.symbolSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={visual.symbolSrc}
+              alt=""
+              width={128}
+              height={128}
+              className="w-full h-28 sm:h-32 object-contain object-bottom transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-[1.06]"
+            />
+          ) : course.thumbnail ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={course.thumbnail}
+              alt=""
+              className="w-full h-28 sm:h-32 object-contain object-bottom"
+            />
+          ) : (
+            <div className="w-20 h-20 rounded-2xl bg-[#2458CC]/10 flex items-center justify-center text-[#2458CC]">
+              <Globe2 className="w-9 h-9" />
+            </div>
+          )}
+        </Link>
       </div>
-    </div>
+
+      {/* Bottom Price + CTA */}
+      <footer className="relative z-10 pt-3.5 border-t border-slate-200/70 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">
+            Course Fee
+          </p>
+          <p className="text-xl font-black text-[#09265D] tracking-tight">
+            ₹{course.basePrice.toLocaleString("en-IN")}
+          </p>
+        </div>
+
+        <Link
+          href={href}
+          className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#09265D] ${visual.ctaHover} text-white text-xs font-bold transition-colors`}
+        >
+          <span>
+            Explore Course
+            <span className="sr-only"> — {course.title}</span>
+          </span>
+          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </Link>
+      </footer>
+    </article>
   );
 }

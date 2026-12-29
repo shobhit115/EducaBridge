@@ -103,88 +103,40 @@ export default function CtaBanner() {
   }, []);
 
   return (
-    <section className="py-14 sm:py-20 bg-[#F4F8FF]">
-      <style jsx>{`
-        @keyframes glowDrift {
-          0%,
-          100% {
-            transform: translate(0px, 0px) scale(1);
-          }
-          50% {
-            transform: translate(-18px, 14px) scale(1.1);
-          }
-        }
-        .animate-glow-drift {
-          animation: glowDrift 8s ease-in-out infinite;
-        }
-      `}</style>
-
+    <section className="py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Banner Container */}
+        {/* Deep-Ocean Glass Banner */}
         <div
           ref={cardRef}
-          className={`relative rounded-[2rem] bg-gradient-to-r from-[#1748BA] via-[#2458CC] to-[#09265D] text-white p-8 sm:p-12 lg:p-14 shadow-2xl shadow-blue-950/20 overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative rounded-2xl bg-white/[0.07] border border-white/15 backdrop-blur-md text-white p-8 sm:p-12 shadow-2xl shadow-black/25 overflow-clip transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             cardVisible
               ? "opacity-100 translate-y-0 scale-100"
               : "opacity-0 translate-y-8 scale-[0.98]"
           }`}
         >
-          {/* Background Bridge Silhouette Overlay (Glides up smoothly) */}
-          <div
-            className={`absolute inset-0 pointer-events-none mix-blend-overlay bg-bottom bg-repeat-x transition-all duration-1000 delay-150 ease-out ${
-              cardVisible
-                ? "opacity-20 translate-y-0 scale-100"
-                : "opacity-0 translate-y-6 scale-105"
-            }`}
-            style={{
-              backgroundImage: "url('/images/bridge-banner.webp')",
-              backgroundSize: "cover",
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Subtle Ambient Radial Light Accents */}
-          <div
-            className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-blue-400/20 blur-3xl pointer-events-none animate-glow-drift"
-            aria-hidden="true"
-          />
-          <div
-            className="absolute -left-16 -bottom-24 w-72 h-72 rounded-full bg-sky-300/15 blur-3xl pointer-events-none"
-            aria-hidden="true"
-          />
-
-          {/* Inner Content: Each Part Triggers Individually on Scroll */}
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div className="space-y-3 max-w-xl">
-              {/* Part 1: Heading */}
+            <div className="space-y-2.5 max-w-xl text-center md:text-left">
               <RevealPart variant="fade-up">
-                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                <h2 className="font-black tracking-tight leading-tight text-[clamp(1.75rem,1.25rem+1.8vw,2.35rem)]">
                   Let&apos;s Build Your Learning Bridge Together
-                </h3>
+                </h2>
               </RevealPart>
 
-              {/* Part 2: Description */}
               <RevealPart variant="fade-up" delay={80}>
-                <p className="text-sm sm:text-base lg:text-lg text-blue-100/90 leading-relaxed">
+                <p className="text-sm sm:text-base text-sky-100/85 leading-relaxed">
                   Join EducaBridge Academy today and take the next step towards
                   your academic and career goals.
                 </p>
               </RevealPart>
             </div>
 
-            {/* Part 3: CTA Button */}
-            <RevealPart variant="pop-in" className="shrink-0">
+            <RevealPart variant="pop-in" className="shrink-0 flex justify-center">
               <Link
                 href="/signin"
-                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-white hover:bg-blue-50 text-[#09265D] font-bold text-sm sm:text-base ring-4 ring-white/15 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98]"
+                className="group relative overflow-hidden inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-sky-50 text-[#09265D] font-bold text-sm sm:text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98]"
               >
-                {/* Hover Light Shimmer */}
-                <span
-                  className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-blue-200/50 to-transparent pointer-events-none"
-                  aria-hidden="true"
-                />
-                <span className="relative">Get Started</span>
-                <ArrowRight className="relative w-4 h-4 text-[#2458CC] transition-transform duration-200 group-hover:translate-x-1" />
+                <span>Get Started</span>
+                <ArrowRight className="w-4 h-4 text-[#2458CC] transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </RevealPart>
           </div>

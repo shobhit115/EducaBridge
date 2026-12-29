@@ -115,12 +115,6 @@ async function createApplicationIndexes(db: Db): Promise<void> {
     db.collection("demoBookings").createIndex({ email: 1, createdAt: -1 }),
     db.collection("demoBookings").createIndex({ status: 1 }),
 
-    db.collection("assignments").createIndex({ batchId: 1, dueAt: 1 }),
-    db.collection("assignments").createIndex({ teacherId: 1 }),
-
-    db.collection("submissions").createIndex({ assignmentId: 1, studentId: 1 }, { unique: true }),
-    db.collection("submissions").createIndex({ studentId: 1 }),
-
     db.collection("announcements").createIndex({ batchId: 1, createdAt: -1 }),
     db.collection("announcements").createIndex({ targetRole: 1, createdAt: -1 }),
 

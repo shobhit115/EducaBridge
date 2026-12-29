@@ -30,7 +30,7 @@ export default function RefundPolicyPage() {
             Refund &amp; Cancellation Policy
           </h1>
           <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
-            Because our live language cohorts are strictly capped between 10 to 15 students to guarantee personal instructor attention, we maintain a transparent and balanced cancellation and cohort-switching framework.
+            Because our live language cohorts are strictly capped at up to 10 students to guarantee personal instructor attention, we maintain a transparent and balanced cancellation and cohort-switching framework.
           </p>
           <p className="mt-2 text-xs text-slate-400">
             Last Updated: January 2026 &bull; Applies to French, German, Spanish, and English cohorts.
@@ -114,7 +114,7 @@ export default function RefundPolicyPage() {
                   <div className="flex items-start gap-2">
                     <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                     <p>
-                      <strong>Within 48 hours of Day 1:</strong> Because cohort seats are capped at 15 students and reserved specifically for you, refunds are not permitted; however, you may defer your seat to the immediate next month&rsquo;s batch without penalty.
+                      <strong>Within 48 hours of Day 1:</strong> Because cohort seats are capped at up to 10 students and reserved specifically for you, refunds are not permitted; however, you may defer your seat to the immediate next month&rsquo;s batch without penalty.
                     </p>
                   </div>
                 </div>

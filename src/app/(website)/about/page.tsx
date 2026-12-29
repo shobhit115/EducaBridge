@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ArrowRight,
 } from "lucide-react";
+import BridgeOverSeaSection from "@/components/website/home/BridgeOverSeaSection";
 
 export const metadata: Metadata = {
   title: "About Us | EducaBridge Academy",
@@ -188,6 +189,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <BridgeOverSeaSection blendToDeep />
     </div>
   );
 }

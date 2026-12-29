@@ -128,7 +128,7 @@ export default function CodeOfConductPage() {
                   For students preparing for international certification tracks (DELF A1–B2, Goethe-Zertifikat, DELE, IELTS, TOEFL):
                 </p>
                 <ul className="list-disc pl-5 space-y-1 text-sm text-slate-600">
-                  <li>Mock tests and weekly writing assignments must reflect the student&rsquo;s own independent effort.</li>
+                  <li>Mock tests and weekly practice exercises must reflect the student&rsquo;s own independent effort.</li>
                   <li>The use of automated translation software during speaking or writing evaluations defeats the purpose of practice and will result in an uncredited test score.</li>
                 </ul>
               </div>

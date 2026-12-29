@@ -15,6 +15,7 @@ import {
   Sparkles,
   ArrowRight,
 } from "lucide-react";
+import BridgeOverSeaSection from "@/components/website/home/BridgeOverSeaSection";
 
 export default function ContactPage() {
   const [fullName, setFullName] = useState("");
@@ -389,7 +390,7 @@ export default function ContactPage() {
                 <ul className="space-y-2 text-xs text-slate-600">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2458CC] shrink-0 mt-0.5" />
-                    <span><strong>Cohort Sizes:</strong> Capped at 10–15 students to ensure active speaking time.</span>
+                    <span><strong>Cohort Sizes:</strong> Capped at up to 10 students to ensure active speaking time.</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#2458CC] shrink-0 mt-0.5" />
@@ -405,6 +406,8 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
+      <BridgeOverSeaSection blendToDeep />
     </div>
   );
 }

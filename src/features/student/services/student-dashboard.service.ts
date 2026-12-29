@@ -1,11 +1,9 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
-import type { AssignmentDocument } from "@/models/assignment";
 import type { BatchDocument } from "@/models/batch";
 import type { ClassSessionDocument } from "@/models/classSession";
 import type { CourseDocument } from "@/models/course";
 import type { NotificationDocument } from "@/models/notification";
-import type { SubmissionDocument } from "@/models/submission";
 import type { UserDocument } from "@/models/user";
 import { getStudentEnrollments } from "@/features/enrollments/services/enrollment.service";
 import { toCourseDTO } from "@/features/courses/services/course.service";
@@ -13,8 +11,6 @@ import { getStudentAttendanceSummary } from "./student-attendance.service";
 import type { CourseDTO } from "@/features/courses/types/course.types";
 import type {
   StudentAnnouncementDTO,
-  StudentAssignmentDTO,
-  StudentAssignmentStatus,
   StudentClassSessionDTO,
   StudentDashboardPayload,
 } from "../types/student.types";
@@ -37,8 +33,6 @@ export async function getStudentPortalDashboard(
 
   const [
     upcomingSessionsRaw,
-    assignmentsRaw,
-    submissionsRaw,
     announcementsRaw,
     unreadNotifications,
     featuredCoursesRaw,
@@ -53,19 +47,6 @@ export async function getStudentPortalDashboard(
             status: { $in: ["scheduled", "live"] },
           })
           .sort({ scheduledAt: 1 })
-          .toArray()
-      : [],
-    activeBatchObjectIds.length
-      ? db
-          .collection<AssignmentDocument>("assignments")
-          .find({ batchId: { $in: activeBatchObjectIds } })
-          .sort({ dueAt: 1 })
-          .toArray()
-      : [],
-    activeBatchObjectIds.length
-      ? db
-          .collection<SubmissionDocument>("submissions")
-          .find({ studentId, batchId: { $in: activeBatchObjectIds } })
           .toArray()
       : [],
     db
@@ -98,10 +79,7 @@ export async function getStudentPortalDashboard(
   ]);
 
   const batchEnrollmentMap = new Map(active.map((e) => [e.batchId, e]));
-  const teacherIds = [
-    ...upcomingSessionsRaw.map((s) => s.teacherId),
-    ...assignmentsRaw.map((a) => a.teacherId),
-  ];
+  const teacherIds = upcomingSessionsRaw.map((s) => s.teacherId);
   const uniqueTeacherIds = Array.from(
     new Set(teacherIds.map((id) => id.toHexString()))
   ).map((id) => new ObjectId(id));
@@ -148,46 +126,6 @@ export async function getStudentPortalDashboard(
     nextClass: nextClassByBatch.get(e.batchId) ?? null,
   }));
 
-  const submissionByAssignment = new Map(
-    submissionsRaw.map((sub) => [sub.assignmentId.toHexString(), sub])
-  );
-
-  const allAssignments: StudentAssignmentDTO[] = assignmentsRaw.map((a) => {
-    const enr = batchEnrollmentMap.get(a.batchId.toHexString());
-    const teacher = teacherMap.get(a.teacherId.toHexString());
-    const sub = submissionByAssignment.get(a._id!.toHexString());
-
-    let submissionStatus: StudentAssignmentStatus = "pending";
-    if (sub) {
-      submissionStatus = sub.status === "graded" || sub.status === "returned" ? "reviewed" : "submitted";
-    } else if (a.dueAt.getTime() < now.getTime()) {
-      submissionStatus = "overdue";
-    }
-
-    return {
-      id: a._id!.toHexString(),
-      batchId: a.batchId.toHexString(),
-      batchName: enr?.batch?.batchName || "Batch",
-      courseTitle: enr?.course?.title || "Course",
-      teacherName: teacher?.fullName || enr?.batch?.teacher?.fullName || "Instructor",
-      title: a.title,
-      description: a.description,
-      assignedAt: a.createdAt.toISOString(),
-      dueAt: a.dueAt.toISOString(),
-      maxScore: a.maxScore,
-      attachmentUrl: a.attachmentUrl ?? null,
-      submissionStatus,
-      submittedAt: sub?.submittedAt ? sub.submittedAt.toISOString() : null,
-      submissionContent: sub?.content ?? null,
-      score: sub?.score ?? null,
-      feedback: sub?.feedback ?? null,
-    };
-  });
-
-  const pendingAssignments = allAssignments.filter(
-    (a) => a.submissionStatus === "pending" || a.submissionStatus === "overdue"
-  );
-
   const announcements: StudentAnnouncementDTO[] = announcementsRaw.map((a) => ({
     id: a._id!.toHexString(),
     title: a.title,
@@ -233,7 +171,6 @@ export async function getStudentPortalDashboard(
     stats: {
       activeCourses: active.length,
       upcomingClasses: upcomingClasses.length,
-      pendingAssignments: pendingAssignments.length,
       completedCourses,
       unreadNotifications,
       attendanceRate: attendanceSummary.attendanceRate,
@@ -242,7 +179,6 @@ export async function getStudentPortalDashboard(
     activeEnrollments,
     historyEnrollments: history,
     upcomingClasses,
-    pendingAssignments,
     announcements,
     featuredCourses,
   };

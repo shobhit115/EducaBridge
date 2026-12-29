@@ -22,6 +22,7 @@ import { TableSkeleton } from "@/components/admin/shared/LoadingSkeleton";
 import { EmptyState } from "@/components/admin/shared/EmptyState";
 import { ConfirmDialog } from "@/components/admin/shared/ConfirmDialog";
 import { CourseFilters } from "@/features/courses/components/CourseFilters";
+import { getLanguageVisual } from "@/features/courses/constants/language-visuals";
 import type { CourseDTO, CourseStatus } from "@/features/courses/types/course.types";
 
 export default function AdminCoursesPage() {
@@ -198,17 +199,28 @@ export default function AdminCoursesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
-                {sortedCourses.map((course) => (
+                {sortedCourses.map((course) => {
+                  const visual = getLanguageVisual(course.language, course.title);
+                  return (
                   <tr key={course.id} className="hover:bg-slate-50/50">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-[#F2F6FF] overflow-hidden shrink-0 flex items-center justify-center text-[#2458CC]">
-                          {course.thumbnail ? (
+                        <div className={`w-11 h-11 rounded-xl ${visual.cardBg} border border-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center p-1 text-[#2458CC]`}>
+                          {visual.symbolSrc ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={visual.symbolSrc}
+                              alt=""
+                              width={36}
+                              height={36}
+                              className="w-full h-full object-contain"
+                            />
+                          ) : course.thumbnail ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={course.thumbnail}
                               alt={course.title}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-contain"
                             />
                           ) : (
                             <Globe2 className="w-4 h-4" />
@@ -287,7 +299,8 @@ export default function AdminCoursesPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -122,7 +122,7 @@ export default function TermsPage() {
                   3. Live Cohorts, Scheduling &amp; Class Links
                 </h2>
                 <p>
-                  EducaBridge Academy conducts synchronous online cohorts capped at 10–15 students to guarantee two-way oral communication and personal feedback.
+                  EducaBridge Academy conducts synchronous online cohorts capped at up to 10 students to guarantee two-way oral communication and personal feedback.
                 </p>
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-sm space-y-2">
                   <p className="font-bold text-[#09265D] flex items-center gap-2">

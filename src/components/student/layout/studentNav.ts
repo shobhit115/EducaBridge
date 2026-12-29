@@ -4,7 +4,6 @@ import {
   Compass,
   Calendar,
   ClipboardCheck,
-  FileText,
   Megaphone,
   Bell,
   User,
@@ -33,7 +32,6 @@ export const STUDENT_NAV_GROUPS: StudentNavGroup[] = [
       { label: "Explore Courses", href: "/student/courses", icon: Compass },
       { label: "My Schedule", href: "/student/schedule", icon: Calendar },
       { label: "Attendance", href: "/student/attendance", icon: ClipboardCheck },
-      { label: "Assignments", href: "/student/assignments", icon: FileText },
     ],
   },
   {
@@ -61,7 +59,6 @@ export function getStudentPageTitle(pathname: string): string {
   if (pathname.startsWith("/student/checkout")) return "Checkout";
   if (pathname.startsWith("/student/schedule")) return "My Schedule";
   if (pathname.startsWith("/student/attendance")) return "Attendance";
-  if (pathname.startsWith("/student/assignments")) return "Assignments";
   if (pathname.startsWith("/student/announcements")) return "Announcements";
   if (pathname.startsWith("/student/notifications")) return "Notifications";
   if (pathname.startsWith("/student/profile")) return "My Profile";

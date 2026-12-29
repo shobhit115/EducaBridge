@@ -31,27 +31,6 @@ export interface StudentClassSessionDTO {
   attendanceRemarks?: string;
 }
 
-export type StudentAssignmentStatus = "pending" | "submitted" | "reviewed" | "overdue";
-
-export interface StudentAssignmentDTO {
-  id: string;
-  batchId: string;
-  batchName: string;
-  courseTitle: string;
-  teacherName: string;
-  title: string;
-  description: string;
-  assignedAt: string;
-  dueAt: string;
-  maxScore: number;
-  attachmentUrl?: string | null;
-  submissionStatus: StudentAssignmentStatus;
-  submittedAt?: string | null;
-  submissionContent?: string | null;
-  score?: number | null;
-  feedback?: string | null;
-}
-
 export interface StudentAnnouncementDTO {
   id: string;
   title: string;
@@ -123,7 +102,6 @@ export interface StudentDashboardPayload {
   stats: {
     activeCourses: number;
     upcomingClasses: number;
-    pendingAssignments: number;
     completedCourses: number;
     unreadNotifications: number;
     attendanceRate: number | null;
@@ -134,7 +112,6 @@ export interface StudentDashboardPayload {
   })[];
   historyEnrollments: StudentEnrollmentDTO[];
   upcomingClasses: StudentClassSessionDTO[];
-  pendingAssignments: StudentAssignmentDTO[];
   announcements: StudentAnnouncementDTO[];
   featuredCourses: CourseDTO[];
 }

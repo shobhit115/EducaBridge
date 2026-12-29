@@ -208,9 +208,30 @@ export async function getPublishedCourseBySlug(slug: string): Promise<CourseDTO 
   return toCourseDTO(doc);
 }
 
+export async function getPublicCourseBySlug(slug: string): Promise<CourseDTO | null> {
+  const db = await getDb();
+  const doc = await db
+    .collection<CourseDocument>("courses")
+    .findOne({
+      slug: slug.trim().toLowerCase(),
+      status: { $in: ["published", "draft"] },
+    });
+
+  if (!doc) return null;
+  const [batchCount, openBatchCount] = await Promise.all([
+    db.collection<BatchDocument>("batches").countDocuments({ courseId: doc._id }),
+    db.collection<BatchDocument>("batches").countDocuments({
+      courseId: doc._id,
+      status: "open",
+      $expr: { $lt: ["$enrolledCount", "$capacity"] },
+    }),
+  ]);
+  return toCourseDTO(doc, { batchCount, openBatchCount });
+}
+
 export async function listCourses(
   filters: CourseFilterParams,
-  options: { includeUnpublished: boolean }
+  options: { includeUnpublished: boolean; includeComingSoon?: boolean }
 ): Promise<{
   courses: CourseDTO[];
   total: number;
@@ -220,10 +241,14 @@ export async function listCourses(
   const db = await getDb();
   const query: Filter<CourseDocument> = {};
 
-  if (!options.includeUnpublished) {
+  if (options.includeUnpublished) {
+    if (filters.status && filters.status !== "All") {
+      query.status = filters.status as CourseStatus;
+    }
+  } else if (options.includeComingSoon) {
+    query.status = { $in: ["published", "draft"] };
+  } else {
     query.status = "published";
-  } else if (filters.status && filters.status !== "All") {
-    query.status = filters.status as CourseStatus;
   }
 
   if (filters.language && filters.language !== "All") {

@@ -51,7 +51,7 @@ export default function StudentNotificationsPage() {
     <div className="space-y-6">
       <StudentPageHeader
         title="Notifications"
-        description="Class updates, assignment reminders, and enrolment confirmations."
+        description="Class updates, schedule reminders, and enrolment confirmations."
         actions={
           hasUnread && (
             <button
@@ -74,7 +74,7 @@ export default function StudentNotificationsPage() {
         <EmptyState
           icon={Bell}
           title="You're all caught up"
-          description="Notifications for classes, assignments, and payments will appear here."
+          description="Notifications for classes, enrolments, and payments will appear here."
         />
       ) : (
         <div className="space-y-2.5">

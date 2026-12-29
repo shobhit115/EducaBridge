@@ -10,7 +10,6 @@ import { EmptyCoursesState } from "@/features/student/dashboard/components/Empty
 import { SingleCourseHero } from "@/features/student/dashboard/components/SingleCourseHero";
 import { MyLearningSection } from "@/features/student/dashboard/components/MyLearningSection";
 import { UpcomingClasses } from "@/features/student/dashboard/components/UpcomingClasses";
-import { RecentAssignments } from "@/features/student/dashboard/components/RecentAssignments";
 import { StudentAnnouncements } from "@/features/student/dashboard/components/StudentAnnouncements";
 
 export default function StudentDashboardPage() {
@@ -71,7 +70,6 @@ export default function StudentDashboardPage() {
               <UpcomingClasses classes={data.upcomingClasses} />
             </div>
             <div className="space-y-6">
-              <RecentAssignments assignments={data.pendingAssignments} />
               <StudentAnnouncements announcements={data.announcements} />
             </div>
           </div>
@@ -87,7 +85,6 @@ export default function StudentDashboardPage() {
               <UpcomingClasses classes={data.upcomingClasses} />
             </div>
             <div className="space-y-6">
-              <RecentAssignments assignments={data.pendingAssignments} />
               <StudentAnnouncements announcements={data.announcements} />
             </div>
           </div>

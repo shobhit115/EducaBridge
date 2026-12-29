@@ -1,12 +1,10 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
-import type { AssignmentDocument } from "@/models/assignment";
 import type { AttendanceDocument } from "@/models/attendance";
 import type { BatchDocument } from "@/models/batch";
 import type { ClassSessionDocument } from "@/models/classSession";
 import type { CourseDocument } from "@/models/course";
 import type { EnrollmentDocument } from "@/models/enrollment";
-import type { SubmissionDocument } from "@/models/submission";
 import type { UserDocument } from "@/models/user";
 import type { TeacherBatchDTO } from "../types/teacher.types";
 
@@ -81,7 +79,7 @@ export async function getTeacherBatchDetail(teacherDoc: UserDocument, batchId: s
   });
   if (!batch) return null;
 
-  const [course, enrollments, sessions, assignments, submissions, attendanceDocs] =
+  const [course, enrollments, sessions, attendanceDocs] =
     await Promise.all([
       batch.courseId
         ? db.collection<CourseDocument>("courses").findOne({ _id: batch.courseId })
@@ -98,12 +96,6 @@ export async function getTeacherBatchDetail(teacherDoc: UserDocument, batchId: s
         .find({ batchId: batchObjId })
         .sort({ scheduledAt: 1 })
         .toArray(),
-      db
-        .collection<AssignmentDocument>("assignments")
-        .find({ batchId: batchObjId })
-        .sort({ dueAt: 1 })
-        .toArray(),
-      db.collection<SubmissionDocument>("submissions").find({ batchId: batchObjId }).toArray(),
       db.collection<AttendanceDocument>("attendance").find({ batchId: batchObjId }).toArray(),
     ]);
 
@@ -133,12 +125,6 @@ export async function getTeacherBatchDetail(teacherDoc: UserDocument, batchId: s
     }
   }
 
-  const subCountByStudent = new Map<string, number>();
-  for (const s of submissions) {
-    const key = s.studentId.toHexString();
-    subCountByStudent.set(key, (subCountByStudent.get(key) || 0) + 1);
-  }
-
   const enrollmentMap = new Map(enrollments.map((e) => [e.studentId.toHexString(), e]));
 
   return {
@@ -166,7 +152,6 @@ export async function getTeacherBatchDetail(teacherDoc: UserDocument, batchId: s
       const attended = studentAttendance.get(idStr) || 0;
       const attendancePercent =
         eligibleSessionCount > 0 ? Math.round((attended / eligibleSessionCount) * 100) : null;
-      const submittedCount = subCountByStudent.get(idStr) || 0;
       const enr = enrollmentMap.get(idStr);
 
       return {
@@ -175,8 +160,6 @@ export async function getTeacherBatchDetail(teacherDoc: UserDocument, batchId: s
         email: s.email,
         enrollmentStatus: enr?.enrollmentStatus || enr?.status || "active",
         attendancePercent,
-        assignmentSummary:
-          assignments.length > 0 ? `${submittedCount}/${assignments.length} submitted` : "No assignments",
       };
     }),
     sessions: sessions.map((s) => ({
@@ -188,12 +171,6 @@ export async function getTeacherBatchDetail(teacherDoc: UserDocument, batchId: s
       attendanceStatus: s.attendanceStatus === "submitted" ? "submitted" : "pending",
       meetingUrl: s.meetingUrl || batch.meetingLink || null,
       notes: s.notes || "",
-    })),
-    assignments: assignments.map((a) => ({
-      id: a._id!.toHexString(),
-      title: a.title,
-      dueAt: a.dueAt.toISOString(),
-      maxScore: a.maxScore,
     })),
   };
 }

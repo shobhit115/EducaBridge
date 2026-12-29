@@ -10,7 +10,6 @@ import {
   UserCheck,
   ExternalLink,
   BookOpen,
-  FileText,
   Megaphone,
   CheckCircle2,
   Loader2,
@@ -38,16 +37,6 @@ interface CourseLearningResponse {
     teacherName: string;
     meetingUrl?: string | null;
   }[];
-  assignments: {
-    id: string;
-    title: string;
-    description: string;
-    dueAt: string;
-    maxScore: number;
-    submissionStatus: string;
-    score?: number | null;
-    feedback?: string | null;
-  }[];
   announcements: {
     id: string;
     title: string;
@@ -67,7 +56,7 @@ export default function StudentEnrolledCourseDetailPage({
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
-    "overview" | "schedule" | "assignments" | "materials" | "announcements"
+    "overview" | "schedule" | "materials" | "announcements"
   >("overview");
 
   useEffect(() => {
@@ -110,7 +99,7 @@ export default function StudentEnrolledCourseDetailPage({
     );
   }
 
-  const { enrollment, courseDetails, sessions, assignments, announcements } = detail;
+  const { enrollment, courseDetails, sessions, announcements } = detail;
   const { course, batch } = enrollment;
   const now = Date.now();
   const upcomingSessions = sessions.filter((s) => new Date(s.scheduledAt).getTime() >= now);
@@ -190,7 +179,6 @@ export default function StudentEnrolledCourseDetailPage({
         {[
           { key: "overview", label: "Course Overview" },
           { key: "schedule", label: `Class Schedule (${sessions.length})` },
-          { key: "assignments", label: `Assignments (${assignments.length})` },
           { key: "materials", label: "Learning Information" },
           { key: "announcements", label: `Announcements (${announcements.length})` },
         ].map((t) => (
@@ -277,37 +265,6 @@ export default function StudentEnrolledCourseDetailPage({
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeTab === "assignments" && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#09265D] flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#2458CC]" /> Batch Assignments
-            </h2>
-            <Link href="/student/assignments" className="text-xs font-semibold text-[#2458CC]">
-              Open Assignments Portal
-            </Link>
-          </div>
-          {assignments.length === 0 ? (
-            <p className="text-xs text-slate-400">No assignments posted for this batch yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {assignments.map((a) => (
-                <div key={a.id} className="p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold text-[#09265D]">{a.title}</p>
-                    <StatusBadge status={a.submissionStatus} />
-                  </div>
-                  <p className="text-slate-600">{a.description}</p>
-                  <p className="text-slate-400">
-                    Due: {new Date(a.dueAt).toLocaleDateString()} • Max Score: {a.maxScore}
-                  </p>
-                </div>
-              ))}
             </div>
           )}
         </div>

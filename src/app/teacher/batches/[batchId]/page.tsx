@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, ClipboardCheck, Users, Calendar, FileText, Loader2 } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Users, Calendar, Loader2 } from "lucide-react";
 import { StatusBadge } from "@/components/student/shared/StatusBadge";
 
 interface BatchDetailResponse {
@@ -29,7 +29,6 @@ interface BatchDetailResponse {
     email: string;
     enrollmentStatus: string;
     attendancePercent: number | null;
-    assignmentSummary: string;
   }[];
   sessions: {
     id: string;
@@ -38,12 +37,6 @@ interface BatchDetailResponse {
     durationMinutes: number;
     status: string;
     attendanceStatus: "pending" | "submitted";
-  }[];
-  assignments: {
-    id: string;
-    title: string;
-    dueAt: string;
-    maxScore: number;
   }[];
 }
 
@@ -89,7 +82,7 @@ export default function TeacherBatchDetailPage({
     );
   }
 
-  const { batch, students, sessions, assignments } = detail;
+  const { batch, students, sessions } = detail;
 
   return (
     <div className="space-y-6">
@@ -141,7 +134,6 @@ export default function TeacherBatchDetailPage({
                   <th className="py-3 px-4">Student</th>
                   <th className="py-3 px-4">Enrolment</th>
                   <th className="py-3 px-4">Attendance %</th>
-                  <th className="py-3 px-4">Assignments</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -157,7 +149,6 @@ export default function TeacherBatchDetailPage({
                     <td className="py-3 px-4 font-bold text-[#09265D]">
                       {s.attendancePercent !== null ? `${s.attendancePercent}%` : "No sessions yet"}
                     </td>
-                    <td className="py-3 px-4 text-slate-600">{s.assignmentSummary}</td>
                   </tr>
                 ))}
               </tbody>
@@ -202,32 +193,6 @@ export default function TeacherBatchDetailPage({
                     </Link>
                   )}
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Assignments */}
-      <section className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[#09265D] flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#2458CC]" /> Assignments ({assignments.length})
-          </h2>
-          <Link href="/teacher/assignments" className="text-xs font-semibold text-[#2458CC]">
-            Manage Assignments
-          </Link>
-        </div>
-        {assignments.length === 0 ? (
-          <p className="text-xs text-slate-400 py-4 text-center">No assignments for this batch yet.</p>
-        ) : (
-          <div className="space-y-2">
-            {assignments.map((a) => (
-              <div key={a.id} className="p-3 rounded-xl bg-[#F5F6F8] flex justify-between text-xs">
-                <span className="font-semibold text-[#09265D]">{a.title}</span>
-                <span className="text-slate-500">
-                  Due {new Date(a.dueAt).toLocaleDateString()} • {a.maxScore} pts
-                </span>
               </div>
             ))}
           </div>

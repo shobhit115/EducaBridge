@@ -1,12 +1,10 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
-import type { AssignmentDocument } from "@/models/assignment";
 import type { AuditLogDocument } from "@/models/auditLog";
 import type { BatchDocument } from "@/models/batch";
 import type { ClassSessionDocument } from "@/models/classSession";
 import type { CourseDocument } from "@/models/course";
 import type { EnrollmentDocument } from "@/models/enrollment";
-import type { SubmissionDocument } from "@/models/submission";
 import type { UserDocument } from "@/models/user";
 import type { TeacherDashboardPayload, TeacherSessionDTO } from "../types/teacher.types";
 
@@ -29,7 +27,7 @@ export async function getTeacherDashboardData(
   const batchIds = batches.map((b) => b._id!);
   const courseIds = batches.map((b) => b.courseId).filter((id): id is ObjectId => Boolean(id));
 
-  const [courses, enrollments, sessions, assignments, submissions, auditLogs] =
+  const [courses, enrollments, sessions, auditLogs] =
     await Promise.all([
       courseIds.length
         ? db.collection<CourseDocument>("courses").find({ _id: { $in: courseIds } }).toArray()
@@ -48,18 +46,6 @@ export async function getTeacherDashboardData(
             .collection<ClassSessionDocument>("classSessions")
             .find({ batchId: { $in: batchIds }, status: { $ne: "cancelled" } })
             .sort({ scheduledAt: 1 })
-            .toArray()
-        : [],
-      batchIds.length
-        ? db
-            .collection<AssignmentDocument>("assignments")
-            .find({ batchId: { $in: batchIds } })
-            .toArray()
-        : [],
-      batchIds.length
-        ? db
-            .collection<SubmissionDocument>("submissions")
-            .find({ batchId: { $in: batchIds }, status: "submitted" })
             .toArray()
         : [],
       db
@@ -124,12 +110,6 @@ export async function getTeacherDashboardData(
     (s) => s.attendanceStatus === "pending"
   );
 
-  // Only count submissions for assignments belonging to teacher's batches
-  const assignmentIds = new Set(assignments.map((a) => a._id!.toHexString()));
-  const pendingAssignmentsToReview = submissions.filter((sub) =>
-    assignmentIds.has(sub.assignmentId.toHexString())
-  ).length;
-
   return {
     profile: {
       id: teacherId.toHexString(),
@@ -145,7 +125,6 @@ export async function getTeacherDashboardData(
       upcomingClasses: upcomingClasses.length,
       classesConducted: conductedSessions.length,
       attendancePending: pendingAttendanceSessions.length,
-      pendingAssignmentsToReview,
     },
     todaySchedule,
     upcomingClasses: upcomingClasses.slice(0, 6),

@@ -103,7 +103,6 @@ async function ensureIndexes(db) {
       { gatewayPaymentId: 1 },
       { unique: true, partialFilterExpression: { gatewayPaymentId: { $type: "string" } } }
     ),
-    db.collection("submissions").createIndex({ assignmentId: 1, studentId: 1 }, { unique: true }),
     db.collection("attendance").createIndex({ sessionId: 1, studentId: 1 }, { unique: true }),
   ]);
 }
@@ -207,8 +206,6 @@ async function seed() {
         db.collection("attendance").deleteMany({}),
         db.collection("attendanceCorrections").deleteMany({}),
         db.collection("learningMaterials").deleteMany({}),
-        db.collection("submissions").deleteMany({}),
-        db.collection("assignments").deleteMany({}),
         db.collection("classSessions").deleteMany({}),
         db.collection("announcements").deleteMany({}),
         db.collection("notifications").deleteMany({}),
@@ -755,77 +752,9 @@ async function seed() {
     }
     console.log("Seeded attendance records (6).");
 
-    // 7. Seed Assignments & Submissions
+    // 7. Seed Learning Materials
     const frBatch = batchMap.get("FR-A1-DEMO");
     const deBatch = batchMap.get("DE-A1-DEMO");
-    const ieltsBatch = batchMap.get("IELTS-DEMO");
-
-    const assignmentDefs = [
-      {
-        batchId: frBatch._id,
-        courseId: frBatch.courseId,
-        teacherId: camilleId,
-        title: "Self-Introduction Audio & Script (A1)",
-        description: "Write a 6-sentence French self-introduction and include your daily routine verbs.",
-        assignedAt: new Date(now.getTime() - 4 * dayMs),
-        dueAt: new Date(now.getTime() + 3 * dayMs),
-        maxScore: 20,
-      },
-      {
-        batchId: deBatch._id,
-        courseId: deBatch.courseId,
-        teacherId: lucasId,
-        title: "Nominative & Accusative Practice Sheet",
-        description: "Complete 15 fill-in-the-blank sentences with der/die/das/den.",
-        assignedAt: new Date(now.getTime() - 2 * dayMs),
-        dueAt: new Date(now.getTime() + 4 * dayMs),
-        maxScore: 25,
-      },
-      {
-        batchId: ieltsBatch._id,
-        courseId: ieltsBatch.courseId,
-        teacherId: camilleId,
-        title: "IELTS Writing Task 1: Renewable Energy Chart",
-        description: "Write a 170-word academic summary comparing 2015–2025 trends.",
-        assignedAt: new Date(now.getTime() - 1 * dayMs),
-        dueAt: new Date(now.getTime() + 5 * dayMs),
-        maxScore: 9,
-      },
-    ];
-
-    const assignmentDocs = [];
-    for (const asg of assignmentDefs) {
-      const doc = await db.collection("assignments").findOneAndUpdate(
-        { batchId: asg.batchId, title: asg.title },
-        {
-          $set: { ...asg, updatedAt: now },
-          $setOnInsert: { createdAt: now },
-        },
-        { upsert: true, returnDocument: "after" }
-      );
-      assignmentDocs.push(doc);
-    }
-
-    await db.collection("submissions").findOneAndUpdate(
-      { assignmentId: assignmentDocs[0]._id, studentId: aaravId },
-      {
-        $set: {
-          batchId: frBatch._id,
-          content: "Bonjour ! Je m'appelle Aarav. J'habite à Bengaluru et j'étudie le français.",
-          status: "reviewed",
-          score: 19,
-          feedback: "Great sentence flow and accurate accents!",
-          submittedAt: new Date(now.getTime() - 1 * dayMs),
-          reviewedAt: now,
-          updatedAt: now,
-        },
-        $setOnInsert: { createdAt: now },
-      },
-      { upsert: true }
-    );
-    console.log("Seeded assignments (3) & submissions (1).");
-
-    // 8. Seed Learning Materials
     const materialDefs = [
       {
         batchId: frBatch._id,
@@ -859,7 +788,7 @@ async function seed() {
     }
     console.log("Seeded learning materials (2).");
 
-    // 9. Seed Announcements & Notifications
+    // 8. Seed Announcements & Notifications
     await db.collection("announcements").findOneAndUpdate(
       { title: "Welcome to EducaBridge Winter Term 2026" },
       {
@@ -923,7 +852,7 @@ async function seed() {
       { upsert: true }
     );
 
-    // 10. Seed Demo Bookings
+    // 9. Seed Demo Bookings
     await db.collection("demoBookings").findOneAndUpdate(
       { email: "kabir.verma@example.com" },
       {

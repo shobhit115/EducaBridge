@@ -5,6 +5,7 @@ import Navbar from "@/components/website/Navbar";
 import Footer from "@/components/website/Footer";
 
 const DASHBOARD_PREFIXES = ["/admin", "/student", "/teacher"];
+const SEA_FLOOR_PATHS = new Set(["/", "/courses", "/about", "/contact"]);
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -18,7 +19,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
     <>
       <Navbar />
       <main className="flex-1 flex flex-col">{children}</main>
-      <Footer />
+      <Footer showSeaFloor={SEA_FLOOR_PATHS.has(pathname)} />
     </>
   );
 }

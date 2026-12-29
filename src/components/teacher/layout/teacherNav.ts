@@ -3,7 +3,6 @@ import {
   Layers,
   Calendar,
   ClipboardCheck,
-  FileText,
   FolderOpen,
   Megaphone,
   Bell,
@@ -31,7 +30,6 @@ export const TEACHER_NAV_GROUPS: TeacherNavGroup[] = [
       { label: "My Batches", href: "/teacher/batches", icon: Layers },
       { label: "My Schedule", href: "/teacher/schedule", icon: Calendar },
       { label: "Attendance", href: "/teacher/attendance", icon: ClipboardCheck },
-      { label: "Assignments", href: "/teacher/assignments", icon: FileText },
       { label: "Learning Materials", href: "/teacher/materials", icon: FolderOpen },
     ],
   },
@@ -58,7 +56,6 @@ export function getTeacherPageTitle(pathname: string): string {
   if (pathname.startsWith("/teacher/batches")) return "My Batches";
   if (pathname.startsWith("/teacher/schedule")) return "My Schedule";
   if (pathname.startsWith("/teacher/attendance")) return "Attendance";
-  if (pathname.startsWith("/teacher/assignments")) return "Assignments";
   if (pathname.startsWith("/teacher/materials")) return "Learning Materials";
   if (pathname.startsWith("/teacher/announcements")) return "Announcements";
   if (pathname.startsWith("/teacher/notifications")) return "Notifications";

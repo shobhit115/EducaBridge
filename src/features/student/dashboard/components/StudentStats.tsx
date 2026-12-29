@@ -1,12 +1,11 @@
 import React from "react";
 import Link from "next/link";
-import { BookOpen, Calendar, ClipboardCheck, FileText, Award } from "lucide-react";
+import { BookOpen, Calendar, ClipboardCheck, Award } from "lucide-react";
 
 interface StudentStatsProps {
   stats: {
     activeCourses: number;
     upcomingClasses: number;
-    pendingAssignments: number;
     completedCourses: number;
     attendanceRate?: number | null;
     markedSessions?: number;
@@ -23,12 +22,11 @@ export function StudentStats({ stats }: StudentStatsProps) {
     { label: "My Active Courses", value: stats.activeCourses, icon: BookOpen, href: "/student/my-courses" },
     { label: "Upcoming Classes", value: stats.upcomingClasses, icon: Calendar, href: "/student/schedule" },
     { label: "Attendance Rate", value: attendanceDisplay, icon: ClipboardCheck, href: "/student/attendance" },
-    { label: "Pending Assignments", value: stats.pendingAssignments, icon: FileText, href: "/student/assignments" },
     { label: "Completed Courses", value: stats.completedCourses, icon: Award, href: "/student/my-courses" },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {cards.map(({ label, value, icon: Icon, href }) => (
         <Link
           key={label}

@@ -9,35 +9,56 @@ import {
   Award,
 } from "lucide-react";
 import type { CourseDTO } from "../types/course.types";
+import { getLanguageVisual } from "../constants/language-visuals";
 
 export function CourseDetails({ course }: { course: CourseDTO }) {
+  const visual = getLanguageVisual(course.language, course.title);
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Overview */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-[#F2F6FF] text-[#2458CC] text-xs font-bold">
-            {course.language}
-          </span>
-          <span className="px-3 py-1 rounded-full bg-slate-100 text-[#09265D] text-xs font-bold">
-            {course.level}
-          </span>
-          <span className="px-3 py-1 rounded-full bg-blue-50 text-[#2458CC] text-xs font-bold">
-            {course.courseType}
-          </span>
-          {course.examType && (
-            <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold">
-              {course.examType}
-            </span>
+      <div className={`${visual.cardBg} rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5 overflow-clip`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-3 flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className={`font-bold uppercase tracking-wider ${visual.accentText}`}>
+                {course.language} · {course.level}
+              </span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span className="font-semibold text-slate-600">
+                {course.courseType}
+              </span>
+              {course.examType && (
+                <>
+                  <span aria-hidden="true" className="text-slate-300">·</span>
+                  <span className="font-semibold text-amber-800">
+                    {course.examType}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-black text-[#09265D] tracking-tight">
+              {course.title}
+            </h1>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+              {course.description}
+            </p>
+          </div>
+
+          {visual.symbolSrc && (
+            <div className="w-32 sm:w-40 shrink-0 self-center sm:self-end -mb-2 flex items-end justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={visual.symbolSrc}
+                alt=""
+                width={160}
+                height={160}
+                className="w-full h-36 sm:h-44 object-contain object-bottom"
+              />
+            </div>
           )}
         </div>
-
-        <h1 className="text-2xl sm:text-3xl font-black text-[#09265D] tracking-tight">
-          {course.title}
-        </h1>
-        <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
-          {course.description}
-        </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
           <div className="p-3.5 rounded-2xl bg-[#F5F8FF] border border-slate-200/80">

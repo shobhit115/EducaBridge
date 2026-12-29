@@ -1,9 +1,7 @@
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/mongodb";
-import type { AssignmentDocument } from "@/models/assignment";
 import type { ClassSessionDocument } from "@/models/classSession";
 import type { CourseDocument } from "@/models/course";
-import type { SubmissionDocument } from "@/models/submission";
 import type { UserDocument } from "@/models/user";
 import { getStudentEnrolledCourseById } from "@/features/enrollments/services/enrollment.service";
 
@@ -23,7 +21,7 @@ export async function getEnrolledCourseLearningDetail(
       ? new ObjectId(enrollment.courseId)
       : null;
 
-  const [courseDoc, sessionsRaw, assignmentsRaw, submissionsRaw, announcementsRaw] =
+  const [courseDoc, sessionsRaw, announcementsRaw] =
     await Promise.all([
       courseObjId
         ? db.collection<CourseDocument>("courses").findOne({ _id: courseObjId })
@@ -33,19 +31,6 @@ export async function getEnrolledCourseLearningDetail(
             .collection<ClassSessionDocument>("classSessions")
             .find({ batchId: batchObjId, status: { $ne: "cancelled" } })
             .sort({ scheduledAt: 1 })
-            .toArray()
-        : [],
-      batchObjId
-        ? db
-            .collection<AssignmentDocument>("assignments")
-            .find({ batchId: batchObjId })
-            .sort({ dueAt: 1 })
-            .toArray()
-        : [],
-      batchObjId
-        ? db
-            .collection<SubmissionDocument>("submissions")
-            .find({ studentId, batchId: batchObjId })
             .toArray()
         : [],
       db
@@ -63,10 +48,7 @@ export async function getEnrolledCourseLearningDetail(
     ]);
 
   const teacherIds = Array.from(
-    new Set([
-      ...sessionsRaw.map((s) => s.teacherId.toHexString()),
-      ...assignmentsRaw.map((a) => a.teacherId.toHexString()),
-    ])
+    new Set(sessionsRaw.map((s) => s.teacherId.toHexString()))
   ).map((id) => new ObjectId(id));
 
   const teachers = teacherIds.length
@@ -76,8 +58,6 @@ export async function getEnrolledCourseLearningDetail(
         .toArray()
     : [];
   const teacherMap = new Map(teachers.map((t) => [t._id!.toHexString(), t]));
-  const subMap = new Map(submissionsRaw.map((s) => [s.assignmentId.toHexString(), s]));
-  const now = Date.now();
 
   return {
     enrollment,
@@ -107,25 +87,6 @@ export async function getEnrolledCourseLearningDetail(
           ? s.meetingUrl || enrollment.batch?.meetingLink || null
           : null,
     })),
-    assignments: assignmentsRaw.map((a) => {
-      const sub = subMap.get(a._id!.toHexString());
-      let submissionStatus = "pending";
-      if (sub) {
-        submissionStatus = sub.status === "graded" || sub.status === "returned" ? "reviewed" : "submitted";
-      } else if (a.dueAt.getTime() < now) {
-        submissionStatus = "overdue";
-      }
-      return {
-        id: a._id!.toHexString(),
-        title: a.title,
-        description: a.description,
-        dueAt: a.dueAt.toISOString(),
-        maxScore: a.maxScore,
-        submissionStatus,
-        score: sub?.score ?? null,
-        feedback: sub?.feedback ?? null,
-      };
-    }),
     announcements: announcementsRaw.map((a) => ({
       id: a._id!.toHexString(),
       title: a.title,

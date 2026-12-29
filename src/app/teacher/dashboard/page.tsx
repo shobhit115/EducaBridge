@@ -8,7 +8,6 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardCheck,
-  FileText,
   Clock,
   Activity,
   ArrowRight,
@@ -63,7 +62,6 @@ export default function TeacherDashboardPage() {
     { label: "Upcoming Classes", value: data.stats.upcomingClasses, icon: Calendar },
     { label: "Classes Conducted", value: data.stats.classesConducted, icon: CheckCircle2 },
     { label: "Attendance Pending", value: data.stats.attendancePending, icon: ClipboardCheck },
-    { label: "Assignments to Review", value: data.stats.pendingAssignmentsToReview, icon: FileText },
   ];
 
   return (
@@ -93,8 +91,8 @@ export default function TeacherDashboardPage() {
         </Link>
       </div>
 
-      {/* 6 KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* 5 KPI Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {statCards.map(({ label, value, icon: Icon }) => (
           <div
             key={label}

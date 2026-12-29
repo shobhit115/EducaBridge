@@ -53,7 +53,6 @@ export interface TeacherDashboardPayload {
     upcomingClasses: number;
     classesConducted: number;
     attendancePending: number;
-    pendingAssignmentsToReview: number;
   };
   todaySchedule: TeacherSessionDTO[];
   upcomingClasses: TeacherSessionDTO[];
