@@ -42,24 +42,21 @@ export default function BridgeOverSeaSection({
       aria-label="Scenic bridge over the ocean transitioning into the underwater section"
       className="relative w-full bg-white leading-none select-none overflow-x-clip"
     >
-      <div className="relative w-full">
-      {/* Panoramic Sky, Sun, Clouds, Birds, Sailboat & Suspension Bridge */}
+      <div className="relative w-full bg-[linear-gradient(180deg,#FFFFFF_0%,#F4F8FF_16%,#E4EEFF_42%,#CFE2FF_68%,#FCE7CF_86%,#1953D1_100%)]">
+      {/* Seamless top white feather so sky & upper clouds always melt cleanly into white sections */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-0 z-10 h-10 sm:h-14 bg-[linear-gradient(180deg,#FFFFFF_0%,rgba(255,255,255,0)_100%)]"
+      />
+      {/* Panoramic Sun, Clouds, Sailboat & Suspension Bridge */}
       <svg
         viewBox="0 0 1440 340"
         preserveAspectRatio="xMidYMax slice"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-[220px] sm:h-[290px] lg:h-[340px] block"
+        className="relative z-0 w-full h-[220px] sm:h-[290px] lg:h-[340px] xl:h-[380px] 2xl:h-[440px] block"
         aria-hidden="true"
       >
         <defs>
-          {/* Seamless top white from MissionSection down to warm horizon */}
-          <linearGradient id="eb-bridge-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="34%" stopColor="#EAF2FF" />
-            <stop offset="72%" stopColor="#CFE2FF" />
-            <stop offset="100%" stopColor="#FCE7CF" />
-          </linearGradient>
-
           <linearGradient id="eb-bridge-tower" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#09265D" />
             <stop offset="55%" stopColor="#1D4ED8" />
@@ -72,9 +69,6 @@ export default function BridgeOverSeaSection({
             <stop offset="100%" stopColor="#1953D1" />
           </linearGradient>
         </defs>
-
-        {/* Sky */}
-        <rect x="0" y="0" width="1440" height="290" fill="url(#eb-bridge-sky)" />
 
         {/* Clean Flat Low Sun */}
         <circle cx="720" cy="212" r="46" fill="#FDE7C4" />
@@ -133,14 +127,6 @@ export default function BridgeOverSeaSection({
           fillOpacity="0.55"
         />
 
-        {/* Bobbing Sailboat on the Water */}
-        <g className="eb-boat" transform="translate(1148 242)">
-          <line x1="16" y1="0" x2="16" y2="30" stroke="#09265D" strokeWidth="2" />
-          <path d="M16 3 L34 26 L16 26 Z" fill="#FFFFFF" />
-          <path d="M14 9 L4 26 L14 26 Z" fill="#DCE8FF" />
-          <path d="M0 29 H36 L30 36 H6 Z" fill="#09265D" />
-        </g>
-
         {/* Distant Sea Horizon */}
         <rect x="0" y="274" width="1440" height="68" fill="url(#eb-sea-horizon)" />
 
@@ -149,6 +135,16 @@ export default function BridgeOverSeaSection({
           <rect x="655" y="280" width="130" height="3" rx="1.5" />
           <rect x="676" y="288" width="88" height="2.5" rx="1.25" fillOpacity="0.32" />
           <rect x="640" y="296" width="160" height="2.5" rx="1.25" fillOpacity="0.22" />
+        </g>
+
+        {/* Bobbing Sailboat on the Water (outer group holds position so CSS bob animation doesn't override translate) */}
+        <g transform="translate(835 250)">
+          <g className="eb-boat">
+            <line x1="16" y1="0" x2="16" y2="30" stroke="#09265D" strokeWidth="2" />
+            <path d="M16 3 L34 26 L16 26 Z" fill="#FFFFFF" />
+            <path d="M14 9 L4 26 L14 26 Z" fill="#DCE8FF" />
+            <path d="M0 29 H36 L30 36 H6 Z" fill="#09265D" />
+          </g>
         </g>
 
         {/* Bridge Foundation Piers */}
@@ -223,7 +219,7 @@ export default function BridgeOverSeaSection({
       {/* Full-width Animated Ocean Surface Waves seamlessly joining #1953D1 underwater container */}
       <div
         aria-hidden="true"
-        className="absolute -bottom-[1px] inset-x-0 w-full overflow-hidden leading-none pointer-events-none"
+        className="absolute -bottom-px inset-x-0 z-10 w-full overflow-hidden leading-none pointer-events-none"
       >
         <svg
           className="w-full h-12 sm:h-16 lg:h-20 block min-w-[700px]"
@@ -274,7 +270,7 @@ export default function BridgeOverSeaSection({
       {blendToDeep && (
         <div
           aria-hidden="true"
-          className="h-14 sm:h-16 bg-[linear-gradient(180deg,#1953D1_0%,#071842_100%)]"
+          className="relative z-10 -mt-px -mb-px h-28 sm:h-36 lg:h-44 bg-[linear-gradient(180deg,#1953D1_0%,#1445B5_24%,#0F348C_50%,#0A2362_76%,#071842_100%)]"
         />
       )}
     </section>

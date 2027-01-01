@@ -34,7 +34,7 @@ export default async function CoursesPage() {
   return (
     <div className="bg-white overflow-x-clip">
       {/* Clean Header Banner */}
-      <section className="relative bg-[#1953d1] text-white pt-10 pb-20 sm:pt-14 sm:pb-24 overflow-clip">
+      <section className="relative bg-[#1953d1] text-white py-10 sm:py-14 overflow-clip">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-white/10 blur-3xl"
@@ -66,32 +66,6 @@ export default async function CoursesPage() {
               </p>
             </RevealPart>
           </div>
-        </div>
-
-        {/* Bottom Wave */}
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-[1px] inset-x-0 w-full overflow-hidden leading-none z-10 pointer-events-none"
-        >
-          <svg
-            className="w-full h-10 sm:h-14 block min-w-[700px]"
-            viewBox="0 24 150 28"
-            preserveAspectRatio="none"
-          >
-            <defs>
-              <path
-                id="courses-wave"
-                d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"
-              />
-            </defs>
-            <use
-              href="#courses-wave"
-              x="48"
-              y="7"
-              fill="#FFFFFF"
-              className="wave-layer-4"
-            />
-          </svg>
         </div>
       </section>
 

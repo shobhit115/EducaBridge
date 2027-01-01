@@ -89,20 +89,9 @@ export default function ExploreLanguagesSection() {
                     {/* Left Content Column */}
                     <div className="relative z-10 flex-1 min-w-0 flex flex-col justify-between gap-4 sm:gap-5">
                       <div className="space-y-1.5 sm:space-y-2.5">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-wider ${visual.accentText}`}
-                          >
-                            {visual.code}
-                          </span>
-                          <span
-                            aria-hidden="true"
-                            className="w-1 h-1 rounded-full bg-slate-300"
-                          />
-                          <span className="text-[11px] sm:text-xs font-semibold text-slate-500">
-                            {lang.levelRange}
-                          </span>
-                        </div>
+                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-500">
+                          {lang.levelRange}
+                        </span>
 
                         <h3 className="text-lg sm:text-2xl font-black text-[#09265D] group-hover:text-[#2458CC] transition-colors tracking-tight leading-snug">
                           {lang.name}

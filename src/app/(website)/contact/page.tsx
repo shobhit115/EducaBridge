@@ -19,6 +19,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import BridgeOverSeaSection from "@/components/website/home/BridgeOverSeaSection";
+import RevealPart from "@/app/(website)/courses/RevealPart";
 import { toast } from "@/lib/toast";
 
 type FormMode = "message" | "demo";
@@ -384,21 +385,43 @@ function ContactPageContent() {
 
   return (
     <div className="bg-white overflow-x-clip">
-      {/* Clean Header Section (no badges) */}
-      <section className="pt-10 pb-8 sm:pt-14 sm:pb-10 bg-white">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <h1 className="font-black text-[#09265D] tracking-tight leading-tight text-[clamp(2rem,1.4rem+2.5vw,3.1rem)]">
-            Get in Touch with EducaBridge
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto">
-            Send us a message or pick your preferred dates to book a free live
-            demo class with our instructors.
-          </p>
+      {/* Clean Header Banner */}
+      <section className="relative bg-[#1953d1] text-white py-10 sm:py-14 overflow-clip">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-white/10 blur-3xl"
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <RevealPart immediate variant="fade-up" delay={0}>
+              <div className="flex items-center gap-2 text-xs font-semibold text-blue-200 mb-3">
+                <Link href="/" className="hover:text-white transition-colors">
+                  Home
+                </Link>
+                <span className="text-blue-300/60">/</span>
+                <span className="text-white font-bold">Contact Us</span>
+              </div>
+            </RevealPart>
+
+            <RevealPart immediate variant="fade-up" delay={60}>
+              <h1 className="font-black text-white tracking-tight leading-tight text-[clamp(2rem,1.4rem+2.5vw,3rem)]">
+                Get in Touch with EducaBridge
+              </h1>
+            </RevealPart>
+
+            <RevealPart immediate variant="fade-up" delay={120}>
+              <p className="mt-3 text-sm sm:text-base text-blue-100 leading-relaxed max-w-2xl">
+                Send us a message or pick your preferred dates to book a free
+                live demo class with our instructors.
+              </p>
+            </RevealPart>
+          </div>
         </div>
       </section>
 
       {/* Main Content Grid */}
-      <section className="pb-12 sm:pb-16">
+      <section className="pt-10 pb-12 sm:pt-14 sm:pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* LEFT: Message / Book Free Demo Card */}

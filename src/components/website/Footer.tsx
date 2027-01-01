@@ -34,17 +34,17 @@ interface FooterProps {
 export default function Footer({ showSeaFloor = false }: FooterProps) {
   return (
     <footer className="relative bg-[#040E26] text-white mt-auto overflow-x-clip">
-      {/* Sea-floor Rocks, Kelp & Coral Transition on the Home Page */}
+      {/* Sea-floor Rocks, Kelp & Coral Transition */}
       {showSeaFloor && (
         <div
           aria-hidden="true"
-          className="relative w-full bg-[#071842] leading-none select-none overflow-x-clip"
+          className="relative -mt-px w-full bg-[#071842] leading-none select-none overflow-x-clip"
         >
           <svg
             viewBox="0 0 1440 170"
             preserveAspectRatio="xMidYMax slice"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-[110px] sm:h-[140px] lg:h-[170px] block"
+            className="w-full h-[110px] sm:h-[140px] lg:h-[170px] block -mb-px"
           >
             {/* Swaying Kelp / Seaweed rising from the rocks */}
             <g className="eb-kelp" style={{ ["--dur" as string]: "6s", ["--delay" as string]: "0s" }}>
