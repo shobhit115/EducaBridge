@@ -24,12 +24,13 @@ import {
 
 interface BatchCalendarPreviewProps {
   sessions: PlannedSessionPreview[];
-  holidays: string[];
+  holidays?: string[];
   timezone: string;
   startDate: string;
+  allowHolidays?: boolean;
   onChangeSessions: (next: PlannedSessionPreview[]) => void;
-  onToggleHoliday: (dateStr: string) => void;
-  onRegenerate: (preserveManualEdits: boolean) => void;
+  onToggleHoliday?: (dateStr: string) => void;
+  onRegenerate?: (preserveManualEdits: boolean) => void;
 }
 
 type PreviewMode = "monthly" | "weekly" | "list";
@@ -43,14 +44,15 @@ function renumber(list: PlannedSessionPreview[]): PlannedSessionPreview[] {
 
 export function BatchCalendarPreview({
   sessions,
-  holidays,
+  holidays = [],
   timezone,
   startDate,
+  allowHolidays = false,
   onChangeSessions,
   onToggleHoliday,
   onRegenerate,
 }: BatchCalendarPreviewProps) {
-  const [mode, setMode] = useState<PreviewMode>("monthly");
+  const [mode, setMode] = useState<PreviewMode>("list");
   const [anchorDate, setAnchorDate] = useState<Date>(() =>
     startDate ? new Date(`${startDate}T00:00:00`) : new Date()
   );
@@ -169,7 +171,7 @@ export function BatchCalendarPreview({
     if (manualCount > 0) {
       setShowRegenWarning(true);
     } else {
-      onRegenerate(false);
+      onRegenerate?.(false);
     }
   };
 
@@ -206,14 +208,16 @@ export function BatchCalendarPreview({
             <Plus className="w-3.5 h-3.5 text-[#2458CC]" />
             Extra Class
           </button>
-          <button
-            type="button"
-            onClick={handleRegenClick}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Regenerate
-          </button>
+          {onRegenerate && (
+            <button
+              type="button"
+              onClick={handleRegenClick}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Regenerate
+            </button>
+          )}
         </div>
       </div>
 
@@ -256,12 +260,12 @@ export function BatchCalendarPreview({
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
           {monthDays.map(({ dateObj, dateStr, weekday }) => {
             const isWeekend = weekday === 0 || weekday === 6;
-            const isHoliday = holidaySet.has(dateStr);
+            const isHoliday = allowHolidays && holidaySet.has(dateStr);
             const daySessions = sessions.filter((s) => s.date === dateStr);
             return (
               <div
                 key={dateStr}
-                className={`rounded-xl border p-2 min-h-24 space-y-1 text-[11px] ${
+                className={`rounded-xl border p-2 min-h-20 space-y-1 text-[11px] ${
                   isHoliday
                     ? "bg-amber-50/70 border-amber-200"
                     : isWeekend
@@ -276,18 +280,20 @@ export function BatchCalendarPreview({
                       {dateObj.toLocaleDateString("en-IN", { weekday: "short" })}
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => onToggleHoliday(dateStr)}
-                    title={isHoliday ? "Unmark Holiday" : "Mark as Holiday"}
-                    className={`text-[9px] px-1.5 py-0.5 rounded font-semibold cursor-pointer ${
-                      isHoliday
-                        ? "bg-amber-200 text-amber-900"
-                        : "text-slate-400 hover:bg-slate-100"
-                    }`}
-                  >
-                    {isHoliday ? "Holiday" : "Hol"}
-                  </button>
+                  {allowHolidays && onToggleHoliday && (
+                    <button
+                      type="button"
+                      onClick={() => onToggleHoliday(dateStr)}
+                      title={isHoliday ? "Unmark Holiday" : "Mark as Holiday"}
+                      className={`text-[9px] px-1.5 py-0.5 rounded font-semibold cursor-pointer ${
+                        isHoliday
+                          ? "bg-amber-200 text-amber-900"
+                          : "text-slate-400 hover:bg-slate-100"
+                      }`}
+                    >
+                      {isHoliday ? "Holiday" : "Hol"}
+                    </button>
+                  )}
                 </div>
 
                 {daySessions.map((s) => (
@@ -584,7 +590,7 @@ export function BatchCalendarPreview({
                 type="button"
                 onClick={() => {
                   setShowRegenWarning(false);
-                  onRegenerate(true);
+                  onRegenerate?.(true);
                 }}
                 className="px-3 py-1.5 rounded-lg border border-[#2458CC] text-[#2458CC] font-semibold cursor-pointer"
               >
@@ -594,7 +600,7 @@ export function BatchCalendarPreview({
                 type="button"
                 onClick={() => {
                   setShowRegenWarning(false);
-                  onRegenerate(false);
+                  onRegenerate?.(false);
                 }}
                 className="px-3 py-1.5 rounded-lg bg-[#2458CC] text-white font-semibold cursor-pointer"
               >

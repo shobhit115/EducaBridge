@@ -1,131 +1,283 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  Loader2,
   Save,
   Send,
-  Eye,
-  Plus,
-  Trash2,
-  Loader2,
-  X,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
-import type {
-  CourseDTO,
-  CourseLanguage,
-  CourseStatus,
-  CourseType,
-  DurationUnit,
-  SyllabusModule,
-} from "../types/course.types";
-import { slugifyCourseTitle } from "../schemas/course.schema";
+import type { CourseDTO, CourseStatus } from "../types/course.types";
+import {
+  slugifyCourseTitle,
+  validateCourseStep,
+  type CourseWizardStep,
+} from "../schemas/course.schema";
+import {
+  buildPreviewCourseDTO,
+  requiresExamName,
+  type CourseWizardValues,
+} from "../utils/course-metrics";
+import { CourseWizardStepper } from "./wizard/CourseWizardStepper";
+import { StepBasicInfo } from "./wizard/StepBasicInfo";
+import { StepDurationStructure } from "./wizard/StepDurationStructure";
+import { StepPricingEnrollment } from "./wizard/StepPricingEnrollment";
+import { StepReviewCreate } from "./wizard/StepReviewCreate";
+import { CoursePreviewModal } from "./CoursePreviewModal";
 
 interface CourseFormProps {
   mode: "create" | "edit";
   initialCourse?: CourseDTO;
 }
 
+const FIELD_ID_MAP: Record<string, string> = {
+  language: "lang-choice-french",
+  courseType: "type-choice-general",
+  examType: "course-examType",
+  title: "course-title",
+  slug: "course-slug",
+  level: "course-level",
+  shortDescription: "course-shortDescription",
+  description: "course-description",
+  courseDuration: "course-duration",
+  classesPerWeek: "course-classesPerWeek",
+  classDuration: "course-classDuration",
+  basePrice: "course-basePrice",
+  registrationFee: "course-registrationFee",
+};
+
+const STEP_FIELD_KEYS: Record<CourseWizardStep, string[]> = {
+  1: [
+    "language",
+    "courseType",
+    "examType",
+    "title",
+    "slug",
+    "level",
+    "shortDescription",
+    "description",
+  ],
+  2: ["courseDuration", "durationUnit", "classesPerWeek", "classDuration"],
+  3: ["basePrice", "registrationFee"],
+  4: [],
+};
+
 export function CourseForm({ mode, initialCourse }: CourseFormProps) {
   const router = useRouter();
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
 
-  const [title, setTitle] = useState(initialCourse?.title ?? "");
-  const [slug, setSlug] = useState(initialCourse?.slug ?? "");
+  const [currentStep, setCurrentStep] = useState<CourseWizardStep>(1);
+  const [completedSteps, setCompletedSteps] = useState<Set<CourseWizardStep>>(
+    () => (mode === "edit" ? new Set<CourseWizardStep>([1, 2, 3]) : new Set())
+  );
+
   const [slugTouched, setSlugTouched] = useState(Boolean(initialCourse?.slug));
-  const [shortDescription, setShortDescription] = useState(initialCourse?.shortDescription ?? "");
-  const [description, setDescription] = useState(initialCourse?.description ?? "");
+  const [values, setValues] = useState<CourseWizardValues>({
+    title: initialCourse?.title ?? "",
+    slug: initialCourse?.slug ?? "",
+    shortDescription: initialCourse?.shortDescription ?? "",
+    description: initialCourse?.description ?? "",
+    language: initialCourse?.language ?? "French",
+    courseType: initialCourse?.courseType ?? "General Language Learning",
+    level: initialCourse?.level ?? "Beginner",
+    examType: initialCourse?.examType ?? "",
+    prerequisites: initialCourse?.prerequisites ?? "",
+    targetAudience: initialCourse?.targetAudience ?? "",
+    courseDuration: initialCourse?.courseDuration ? String(initialCourse.courseDuration) : "",
+    durationUnit: initialCourse?.durationUnit ?? "months",
+    classesPerWeek: initialCourse?.classesPerWeek ? String(initialCourse.classesPerWeek) : "",
+    classDuration: initialCourse?.classDuration ? String(initialCourse.classDuration) : "60",
+    basePrice:
+      initialCourse?.basePrice !== undefined ? String(initialCourse.basePrice) : "",
+    registrationFee:
+      initialCourse?.registrationFee !== undefined
+        ? String(initialCourse.registrationFee)
+        : "",
+    isFeatured: initialCourse?.isFeatured ?? false,
+    status: initialCourse?.status ?? "draft",
+  });
 
-  const [language, setLanguage] = useState<CourseLanguage | string>(
-    initialCourse?.language ?? "French"
-  );
-  const [courseType, setCourseType] = useState<CourseType>(
-    initialCourse?.courseType ?? "General Language Learning"
-  );
-  const [level, setLevel] = useState(initialCourse?.level ?? "Beginner");
-  const [examType, setExamType] = useState(initialCourse?.examType ?? "");
-
-  const [prerequisites, setPrerequisites] = useState(initialCourse?.prerequisites ?? "");
-  const [targetAudience, setTargetAudience] = useState(initialCourse?.targetAudience ?? "");
-
-  const [learningOutcomes, setLearningOutcomes] = useState<string[]>(
-    initialCourse?.learningOutcomes?.length ? initialCourse.learningOutcomes : [""]
-  );
-  const [learningMaterials, setLearningMaterials] = useState<string[]>(
-    initialCourse?.learningMaterials?.length ? initialCourse.learningMaterials : [""]
-  );
-  const [syllabus, setSyllabus] = useState<SyllabusModule[]>(
-    initialCourse?.syllabus?.length
-      ? initialCourse.syllabus
-      : [{ title: "", topics: [""] }]
-  );
-
-  const [courseDuration, setCourseDuration] = useState(
-    initialCourse?.courseDuration ? String(initialCourse.courseDuration) : ""
-  );
-  const [durationUnit, setDurationUnit] = useState<DurationUnit>(
-    initialCourse?.durationUnit ?? "weeks"
-  );
-  const [classesPerWeek, setClassesPerWeek] = useState(
-    initialCourse?.classesPerWeek ? String(initialCourse.classesPerWeek) : ""
-  );
-  const [classDuration, setClassDuration] = useState(
-    initialCourse?.classDuration ? String(initialCourse.classDuration) : ""
-  );
-
-  const [basePrice, setBasePrice] = useState(
-    initialCourse?.basePrice !== undefined ? String(initialCourse.basePrice) : ""
-  );
-  const [registrationFee, setRegistrationFee] = useState(
-    initialCourse?.registrationFee !== undefined ? String(initialCourse.registrationFee) : ""
-  );
-
-  const [thumbnail, setThumbnail] = useState(initialCourse?.thumbnail ?? "");
-  const [isFeatured, setIsFeatured] = useState(initialCourse?.isFeatured ?? false);
-  const [status, setStatus] = useState<CourseStatus>(initialCourse?.status ?? "draft");
-
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
+  const [savingTarget, setSavingTarget] = useState<CourseStatus | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewTab, setPreviewTab] = useState<"detail" | "card">("detail");
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
-  const handleTitleChange = (val: string) => {
-    setTitle(val);
-    if (!slugTouched) {
-      setSlug(slugifyCourseTitle(val));
+  const previewCourse = useMemo(
+    () => buildPreviewCourseDTO(values, initialCourse),
+    [values, initialCourse]
+  );
+
+  const focusStepHeading = () => {
+    requestAnimationFrame(() => {
+      headingRef.current?.focus({ preventScroll: false });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  };
+
+  const focusFirstError = (stepErrors: Record<string, string>) => {
+    const firstKey = Object.keys(stepErrors)[0];
+    if (!firstKey) return;
+    const targetId = FIELD_ID_MAP[firstKey];
+    if (!targetId) return;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      el?.focus();
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
+
+  const handleFieldChange = <K extends keyof CourseWizardValues>(
+    field: K,
+    value: CourseWizardValues[K]
+  ) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    setSubmitError(null);
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    // Also clear examType error when switching away from Exam Preparation
+    if (field === "courseType" && !requiresExamName(String(value))) {
+      setErrors((prev) => {
+        if (!prev.examType) return prev;
+        const next = { ...prev };
+        delete next.examType;
+        return next;
+      });
     }
   };
 
+  const handleTitleChange = (title: string) => {
+    setValues((prev) => ({
+      ...prev,
+      title,
+      slug: slugTouched ? prev.slug : slugifyCourseTitle(title),
+    }));
+    setSubmitError(null);
+    setErrors((prev) => {
+      if (!prev.title && !prev.slug) return prev;
+      const next = { ...prev };
+      delete next.title;
+      if (!slugTouched) delete next.slug;
+      return next;
+    });
+  };
+
+  const handleSlugChange = (slug: string) => {
+    setSlugTouched(true);
+    handleFieldChange("slug", slug);
+  };
+
+  const goToStep = (targetStep: CourseWizardStep) => {
+    if (targetStep === currentStep) return;
+
+    // Moving backwards is always allowed without losing data
+    if (targetStep < currentStep) {
+      setCurrentStep(targetStep);
+      setSubmitError(null);
+      focusStepHeading();
+      return;
+    }
+
+    // Moving forward validates each step up to the target step
+    for (let s = currentStep; s < targetStep; s += 1) {
+      const stepNum = s as CourseWizardStep;
+      const stepErrors = validateCourseStep(stepNum, values);
+      if (Object.keys(stepErrors).length > 0) {
+        setCurrentStep(stepNum);
+        setErrors(stepErrors);
+        const count = Object.keys(stepErrors).length;
+        setLiveAnnouncement(
+          `${count} ${count === 1 ? "field needs" : "fields need"} attention before continuing.`
+        );
+        focusFirstError(stepErrors);
+        return;
+      }
+      setCompletedSteps((prev) => new Set(prev).add(stepNum));
+    }
+
+    setErrors({});
+    setSubmitError(null);
+    setCurrentStep(targetStep);
+    focusStepHeading();
+  };
+
+  const handleContinue = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (currentStep < 4) {
+      goToStep((currentStep + 1) as CourseWizardStep);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      goToStep((currentStep - 1) as CourseWizardStep);
+    }
+  };
+
+  const openPreview = (tab: "detail" | "card" = "detail") => {
+    setPreviewTab(tab);
+    setPreviewOpen(true);
+  };
+
   const submitCourse = async (targetStatus: CourseStatus) => {
+    // Re-validate steps 1–3 before saving
+    for (const s of [1, 2, 3] as CourseWizardStep[]) {
+      const stepErrors = validateCourseStep(s, values);
+      if (Object.keys(stepErrors).length > 0) {
+        setCurrentStep(s);
+        setErrors(stepErrors);
+        setSubmitError(
+          `Please fix the highlighted ${
+            Object.keys(stepErrors).length === 1 ? "field" : "fields"
+          } in Step ${s} before saving.`
+        );
+        focusFirstError(stepErrors);
+        return;
+      }
+    }
+
     setSaving(true);
+    setSavingTarget(targetStatus);
+    setSubmitError(null);
 
     try {
+      // Simplified payload: intentionally omits learningOutcomes, syllabus,
+      // learningMaterials, and thumbnail so legacy DB values stay intact on edit.
       const payload = {
-        title,
-        slug: slug || slugifyCourseTitle(title),
-        shortDescription,
-        description,
-        language,
-        courseType,
-        level,
-        examType: examType.trim() || undefined,
-        thumbnail: thumbnail.trim() || undefined,
-        learningOutcomes: learningOutcomes.map((s) => s.trim()).filter(Boolean),
-        syllabus: syllabus
-          .map((m) => ({
-            title: m.title.trim(),
-            topics: m.topics.map((t) => t.trim()).filter(Boolean),
-          }))
-          .filter((m) => m.title.length > 0),
-        prerequisites: prerequisites.trim() || undefined,
-        targetAudience: targetAudience.trim() || undefined,
-        courseDuration: Number(courseDuration),
-        durationUnit,
-        classesPerWeek: Number(classesPerWeek),
-        classDuration: Number(classDuration),
-        learningMaterials: learningMaterials.map((s) => s.trim()).filter(Boolean),
-        basePrice: Number(basePrice),
-        currency: "INR",
-        registrationFee: registrationFee !== "" ? Number(registrationFee) : undefined,
-        isFeatured,
+        title: values.title.trim(),
+        slug: values.slug.trim() || slugifyCourseTitle(values.title),
+        shortDescription: values.shortDescription.trim(),
+        description: values.description.trim(),
+        language: values.language,
+        courseType: values.courseType,
+        level: values.level.trim(),
+        examType: requiresExamName(values.courseType)
+          ? values.examType.trim()
+          : undefined,
+        prerequisites: values.prerequisites.trim() || undefined,
+        targetAudience: values.targetAudience.trim() || undefined,
+        courseDuration: Number(values.courseDuration),
+        durationUnit: values.durationUnit,
+        classesPerWeek: Number(values.classesPerWeek),
+        classDuration: Number(values.classDuration),
+        basePrice: Number(values.basePrice),
+        currency: "INR" as const,
+        registrationFee:
+          values.registrationFee.trim() !== ""
+            ? Number(values.registrationFee)
+            : undefined,
+        isFeatured: values.isFeatured,
         status: targetStatus,
       };
 
@@ -143,506 +295,212 @@ export function CourseForm({ mode, initialCourse }: CourseFormProps) {
 
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Failed to save course.");
+        const message = data.error || "Failed to save course.";
+        setSubmitError(message);
+        toast.error(message);
         setSaving(false);
+        setSavingTarget(null);
         return;
       }
 
-      setStatus(targetStatus);
+      setValues((prev) => ({ ...prev, status: targetStatus }));
       toast.success(
-        targetStatus === "published"
-          ? "Course published successfully!"
-          : "Course saved as draft."
+        mode === "create"
+          ? targetStatus === "published"
+            ? "Course created and published!"
+            : "Course created as draft."
+          : targetStatus === "published"
+          ? "Course updated and published!"
+          : "Course changes saved."
       );
-      setSaving(false);
 
       if (mode === "create" && data.course?.id) {
         router.push(`/admin/courses/${data.course.id}`);
         router.refresh();
       } else {
+        setSaving(false);
+        setSavingTarget(null);
         router.refresh();
       }
     } catch {
-      toast.error("Network error while saving course.");
+      const message = "Network error while saving course. Please try again.";
+      setSubmitError(message);
+      toast.error(message);
       setSaving(false);
+      setSavingTarget(null);
     }
   };
 
+  const currentStepErrorCount = STEP_FIELD_KEYS[currentStep].filter(
+    (k) => Boolean(errors[k])
+  ).length;
+
   return (
-    <div className="space-y-6">
-      {/* 1. Basic Information */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
-        <h2 className="text-base font-extrabold text-[#09265D]">1. Basic Information</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Course Title *</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => handleTitleChange(e.target.value)}
-              placeholder="e.g., French DELF B1 Intensive Preparation"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2458CC]/30"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">URL Slug *</label>
-            <input
-              type="text"
-              value={slug}
-              onChange={(e) => {
-                setSlugTouched(true);
-                setSlug(slugifyCourseTitle(e.target.value));
-              }}
-              placeholder="french-delf-b1-intensive"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2458CC]/30"
-            />
-          </div>
-        </div>
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">Short Description *</label>
-          <input
-            type="text"
-            value={shortDescription}
-            onChange={(e) => setShortDescription(e.target.value)}
-            placeholder="Concise 1–2 line summary shown on course cards"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2458CC]/30"
-          />
-        </div>
-      </section>
-
-      {/* 2. Course Classification */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
-        <h2 className="text-base font-extrabold text-[#09265D]">2. Course Classification</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Language *</label>
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
-            >
-              <option value="English">English</option>
-              <option value="French">French</option>
-              <option value="German">German</option>
-              <option value="Spanish">Spanish</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Course Type *</label>
-            <select
-              value={courseType}
-              onChange={(e) => setCourseType(e.target.value as CourseType)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
-            >
-              <option value="General Language Learning">General Language Learning</option>
-              <option value="Exam Preparation">Exam Preparation</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Level *</label>
-            <input
-              type="text"
-              value={level}
-              onChange={(e) => setLevel(e.target.value)}
-              placeholder="Beginner, B1, IELTS Band 7+, etc."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Exam Type (Optional)</label>
-            <input
-              type="text"
-              value={examType}
-              onChange={(e) => setExamType(e.target.value)}
-              placeholder="IELTS, DELF, Goethe-Zertifikat, DELE"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Course Description */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
-        <h2 className="text-base font-extrabold text-[#09265D]">3. Course Description & Audience</h2>
-        <div>
-          <label className="block text-xs font-bold text-slate-600 mb-1.5">Full Description *</label>
-          <textarea
-            rows={4}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Detailed overview of the curriculum, methodology, and live practice format..."
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2458CC]/30"
-          />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Prerequisites</label>
-            <input
-              type="text"
-              value={prerequisites}
-              onChange={(e) => setPrerequisites(e.target.value)}
-              placeholder="e.g., No prior knowledge required / A2 level completed"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Target Audience</label>
-            <input
-              type="text"
-              value={targetAudience}
-              onChange={(e) => setTargetAudience(e.target.value)}
-              placeholder="e.g., University applicants, working professionals"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Learning Outcomes */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-[#09265D]">4. Learning Outcomes</h2>
-          <button
-            type="button"
-            onClick={() => setLearningOutcomes([...learningOutcomes, ""])}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2458CC] hover:text-[#09265D] cursor-pointer"
-          >
-            <Plus className="w-4 h-4" /> Add Outcome
-          </button>
-        </div>
-        <div className="space-y-2.5">
-          {learningOutcomes.map((item, idx) => (
-            <div key={idx} className="flex items-center gap-2">
-              <input
-                type="text"
-                value={item}
-                onChange={(e) => {
-                  const next = [...learningOutcomes];
-                  next[idx] = e.target.value;
-                  setLearningOutcomes(next);
-                }}
-                placeholder={`Outcome ${idx + 1}`}
-                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
-              />
-              {learningOutcomes.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setLearningOutcomes(learningOutcomes.filter((_, i) => i !== idx))}
-                  className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. Syllabus */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-[#09265D]">5. Syllabus Modules</h2>
-          <button
-            type="button"
-            onClick={() => setSyllabus([...syllabus, { title: "", topics: [""] }])}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2458CC] hover:text-[#09265D] cursor-pointer"
-          >
-            <Plus className="w-4 h-4" /> Add Module
-          </button>
-        </div>
-        <div className="space-y-4">
-          {syllabus.map((mod, mIdx) => (
-            <div key={mIdx} className="p-4 rounded-2xl bg-[#F5F8FF] border border-slate-200 space-y-3">
-              <div className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={mod.title}
-                  onChange={(e) => {
-                    const next = [...syllabus];
-                    next[mIdx] = { ...next[mIdx], title: e.target.value };
-                    setSyllabus(next);
-                  }}
-                  placeholder={`Module ${mIdx + 1} Title`}
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold"
-                />
-                {syllabus.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setSyllabus(syllabus.filter((_, i) => i !== mIdx))}
-                    className="p-2 rounded-xl text-slate-400 hover:text-red-600 cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-              <div className="pl-3 space-y-2">
-                {mod.topics.map((topic, tIdx) => (
-                  <div key={tIdx} className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={topic}
-                      onChange={(e) => {
-                        const next = [...syllabus];
-                        const topics = [...next[mIdx].topics];
-                        topics[tIdx] = e.target.value;
-                        next[mIdx] = { ...next[mIdx], topics };
-                        setSyllabus(next);
-                      }}
-                      placeholder={`Topic ${tIdx + 1}`}
-                      className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs"
-                    />
-                    {mod.topics.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const next = [...syllabus];
-                          next[mIdx] = {
-                            ...next[mIdx],
-                            topics: next[mIdx].topics.filter((_, i) => i !== tIdx),
-                          };
-                          setSyllabus(next);
-                        }}
-                        className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = [...syllabus];
-                    next[mIdx] = { ...next[mIdx], topics: [...next[mIdx].topics, ""] };
-                    setSyllabus(next);
-                  }}
-                  className="text-[11px] font-bold text-[#2458CC] hover:underline cursor-pointer"
-                >
-                  + Add Topic
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 6. Duration and Class Structure */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
-        <h2 className="text-base font-extrabold text-[#09265D]">6. Duration & Class Structure</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Course Duration *</label>
-            <input
-              type="number"
-              min="1"
-              value={courseDuration}
-              onChange={(e) => setCourseDuration(e.target.value)}
-              placeholder="e.g., 12"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Duration Unit *</label>
-            <select
-              value={durationUnit}
-              onChange={(e) => setDurationUnit(e.target.value as DurationUnit)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
-            >
-              <option value="weeks">Weeks</option>
-              <option value="months">Months</option>
-              <option value="hours">Hours</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Classes Per Week *</label>
-            <input
-              type="number"
-              min="1"
-              value={classesPerWeek}
-              onChange={(e) => setClassesPerWeek(e.target.value)}
-              placeholder="e.g., 3"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Class Duration (mins) *</label>
-            <input
-              type="number"
-              min="15"
-              value={classDuration}
-              onChange={(e) => setClassDuration(e.target.value)}
-              placeholder="e.g., 60"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-        </div>
-
-        <div className="pt-2 space-y-2">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-slate-600">Included Learning Materials</label>
-            <button
-              type="button"
-              onClick={() => setLearningMaterials([...learningMaterials, ""])}
-              className="text-xs font-bold text-[#2458CC] cursor-pointer"
-            >
-              + Add Material
-            </button>
-          </div>
-          {learningMaterials.map((mat, idx) => (
-            <div key={idx} className="flex items-center gap-2">
-              <input
-                type="text"
-                value={mat}
-                onChange={(e) => {
-                  const next = [...learningMaterials];
-                  next[idx] = e.target.value;
-                  setLearningMaterials(next);
-                }}
-                placeholder="e.g., Digital PDF workbook & mock exam pack"
-                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
-              />
-              {learningMaterials.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setLearningMaterials(learningMaterials.filter((_, i) => i !== idx))}
-                  className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 7. Fees and Pricing */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
-        <h2 className="text-base font-extrabold text-[#09265D]">7. Fees & Pricing (INR)</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Approved Course Fee (INR) *</label>
-            <input
-              type="number"
-              min="0"
-              value={basePrice}
-              onChange={(e) => setBasePrice(e.target.value)}
-              placeholder="Enter approved fee in INR"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Registration Fee (INR, Optional)</label>
-            <input
-              type="number"
-              min="0"
-              value={registrationFee}
-              onChange={(e) => setRegistrationFee(e.target.value)}
-              placeholder="Optional one-time registration fee"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Course Image & 9. Publication Settings */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-6 space-y-4 shadow-xs">
-        <h2 className="text-base font-extrabold text-[#09265D]">8 & 9. Course Image & Publication Settings</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">Thumbnail Image URL (Optional)</label>
-            <input
-              type="url"
-              value={thumbnail}
-              onChange={(e) => setThumbnail(e.target.value)}
-              placeholder="https://..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
-            />
-          </div>
-          <div className="flex items-center gap-3 pt-6">
-            <input
-              id="isFeatured"
-              type="checkbox"
-              checked={isFeatured}
-              onChange={(e) => setIsFeatured(e.target.checked)}
-              className="w-4 h-4 rounded border-slate-300 text-[#2458CC]"
-            />
-            <label htmlFor="isFeatured" className="text-sm font-semibold text-slate-700">
-              Feature this course in Explore Courses
-            </label>
-          </div>
-        </div>
-        <p className="text-xs text-slate-500">
-          Current Status: <strong className="uppercase text-[#09265D]">{status}</strong>
-        </p>
-      </section>
-
-      {/* Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs">
-        <button
-          type="button"
-          onClick={() => setShowPreview(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-bold cursor-pointer"
-        >
-          <Eye className="w-4 h-4" />
-          Preview Course
-        </button>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => submitCourse("draft")}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#2458CC] text-[#2458CC] hover:bg-[#F2F6FF] text-xs font-bold disabled:opacity-60 cursor-pointer"
-          >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            Save as Draft
-          </button>
-
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => submitCourse("published")}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2458CC] hover:bg-[#09265D] text-white text-xs font-bold shadow-sm disabled:opacity-60 cursor-pointer"
-          >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            Publish Course
-          </button>
-        </div>
+    <div className="space-y-5">
+      {/* Live region for polite validation announcements */}
+      <div aria-live="polite" className="visually-hidden">
+        {liveAnnouncement}
       </div>
 
-      {/* Preview Modal */}
-      {showPreview && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-full bg-[#F2F6FF] text-[#2458CC] text-xs font-bold">
-                Course Preview
-              </span>
+      {/* Stepper Header */}
+      <CourseWizardStepper
+        currentStep={currentStep}
+        completedSteps={completedSteps}
+        onStepSelect={goToStep}
+      />
+
+      {/* Main Wizard Card */}
+      <form
+        onSubmit={handleContinue}
+        noValidate
+        aria-label={mode === "create" ? "Create new course" : "Edit course"}
+        className="bg-white rounded-3xl border border-slate-200/85 p-5 sm:p-7 lg:p-8 shadow-xs space-y-6"
+      >
+        {/* Step Validation Alert Banner */}
+        {currentStepErrorCount > 0 && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-red-800"
+          >
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <span>
+              Please review the{" "}
+              <strong>
+                {currentStepErrorCount}{" "}
+                {currentStepErrorCount === 1 ? "field" : "fields"}
+              </strong>{" "}
+              highlighted below before continuing.
+            </span>
+          </div>
+        )}
+
+        {/* API / Save Error Banner */}
+        {submitError && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-red-800"
+          >
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
+        {/* Active Step Content (inactive steps unmounted from DOM & Tab order) */}
+        {currentStep === 1 && (
+          <StepBasicInfo
+            values={values}
+            errors={errors}
+            onChange={handleFieldChange}
+            onTitleChange={handleTitleChange}
+            onSlugChange={handleSlugChange}
+            headingRef={headingRef}
+          />
+        )}
+
+        {currentStep === 2 && (
+          <StepDurationStructure
+            values={values}
+            errors={errors}
+            onChange={handleFieldChange}
+            headingRef={headingRef}
+          />
+        )}
+
+        {currentStep === 3 && (
+          <StepPricingEnrollment
+            values={values}
+            errors={errors}
+            onChange={handleFieldChange}
+            headingRef={headingRef}
+          />
+        )}
+
+        {currentStep === 4 && (
+          <StepReviewCreate
+            values={values}
+            mode={mode}
+            onJumpToStep={goToStep}
+            onOpenPreview={openPreview}
+            headingRef={headingRef}
+          />
+        )}
+
+        {/* Navigation Footer */}
+        <div className="pt-5 border-t border-slate-200/80 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {currentStep > 1 && (
               <button
                 type="button"
-                onClick={() => setShowPreview(false)}
-                className="p-2 rounded-xl hover:bg-slate-100 cursor-pointer"
+                disabled={saving}
+                onClick={handleBack}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4" />
+                Back
               </button>
-            </div>
-            <h3 className="text-2xl font-black text-[#09265D]">{title || "Untitled Course"}</h3>
-            <p className="text-xs font-bold text-[#2458CC] uppercase">
-              {language} • {courseType} • {level} {examType ? `• ${examType}` : ""}
-            </p>
-            <p className="text-sm text-slate-600 leading-relaxed">{shortDescription}</p>
-            <p className="text-sm text-slate-700 whitespace-pre-line">{description}</p>
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-sm">
-              <span>
-                Duration: <strong>{courseDuration || "—"} {durationUnit}</strong> ({classesPerWeek || "—"} classes/week)
-              </span>
-              <span className="text-lg font-black text-[#09265D]">
-                ₹{Number(basePrice || 0).toLocaleString("en-IN")}
-              </span>
-            </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => openPreview("detail")}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-[#F2F6FF] hover:text-[#2458CC] hover:border-[#2458CC]/30 text-slate-700 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+            >
+              <Eye className="w-4 h-4" />
+              Preview
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
+            {currentStep < 4 ? (
+              <button
+                type="submit"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#2458CC] hover:bg-[#09265D] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
+              >
+                Continue
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => submitCourse("draft")}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[#2458CC] text-[#2458CC] hover:bg-[#F2F6FF] text-xs sm:text-sm font-bold transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  {saving && savingTarget === "draft" ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  {mode === "create" ? "Save as Draft" : "Save Draft"}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => submitCourse("published")}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#2458CC] hover:bg-[#09265D] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  {saving && savingTarget === "published" ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                  {mode === "create" ? "Create & Publish" : "Save & Publish"}
+                </button>
+              </>
+            )}
           </div>
         </div>
-      )}
+      </form>
+
+      {/* Live Unsaved Student-Facing Preview */}
+      <CoursePreviewModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        course={previewCourse}
+        initialTab={previewTab}
+      />
     </div>
   );
 }

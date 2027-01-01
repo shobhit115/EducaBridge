@@ -30,7 +30,7 @@ export default async function PublicCourseDetailPage({
   ]);
 
   const visibleBatches = allBatches.filter(
-    (b) => b.status === "open" || b.status === "upcoming" || b.status === "full"
+    (b) => b.status === "open" && b.availableSeats > 0
   );
 
   return (

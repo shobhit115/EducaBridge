@@ -78,7 +78,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] text-slate-800 flex overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F6F8] text-slate-800 flex overflow-x-clip">
       <StudentSidebar
         studentName={studentName}
         studentEmail={studentEmail}
@@ -95,7 +95,7 @@ export function StudentLayout({ children }: { children: React.ReactNode }) {
         loggingOut={loggingOut}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col lg:pl-64">
         <StudentHeader
           studentName={studentName}
           studentEmail={studentEmail}

@@ -15,10 +15,10 @@ export async function GET(
       return NextResponse.json({ error: "Course not found." }, { status: 404 });
     }
 
-    // Never expose private meeting links on public/discovery course pages
+    // Show only open batches with available seats on public/student course pages
     const allBatches = await listBatchesForCourse(course.id, { includeMeetingLink: false });
     const visibleBatches = allBatches.filter(
-      (b) => b.status === "open" || b.status === "upcoming" || b.status === "full"
+      (b) => b.status === "open" && b.availableSeats > 0
     );
 
     return NextResponse.json({ course, batches: visibleBatches });

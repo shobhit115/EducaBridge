@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Plus, Layers, UserPlus, Users } from "lucide-react";
+import { Plus, BookOpen, UserPlus, Users } from "lucide-react";
 
 interface WelcomeHeaderProps {
   adminEmail: string;
@@ -35,11 +35,11 @@ export function WelcomeHeader({ adminEmail }: WelcomeHeaderProps) {
           Create Course
         </Link>
         <Link
-          href="/admin/batches"
+          href="/admin/courses"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[#09265D] text-xs font-semibold transition-colors"
         >
-          <Layers className="w-3.5 h-3.5 text-[#2458CC]" />
-          Create Batch
+          <BookOpen className="w-3.5 h-3.5 text-[#2458CC]" />
+          Manage Courses
         </Link>
         <Link
           href="/admin/teachers"

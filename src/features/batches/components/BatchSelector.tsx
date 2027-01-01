@@ -15,17 +15,21 @@ export function BatchSelector({
   selectedBatchId,
   onSelect,
 }: BatchSelectorProps) {
-  if (batches.length === 0) {
+  const openBatches = batches.filter(
+    (b) => b.status === "open" && b.availableSeats > 0
+  );
+
+  if (openBatches.length === 0) {
     return (
       <div className="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-medium">
-        No upcoming or open batches are currently scheduled for this course. Please check back soon.
+        No open batches are currently available for this course. Please check back soon.
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {batches.map((batch) => {
+      {openBatches.map((batch) => {
         const isEligible = batch.status === "open" && batch.availableSeats > 0;
         const isSelected = selectedBatchId === batch.id;
 
@@ -45,10 +49,10 @@ export function BatchSelector({
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-extrabold text-sm text-[#09265D]">{batch.batchName}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">
-                    {batch.batchType}
+                  <span className="px-2 py-0.5 rounded-full bg-[#F2F6FF] text-[#2458CC] font-mono text-[10px] font-bold">
+                    {batch.batchCode}
                   </span>
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-600">

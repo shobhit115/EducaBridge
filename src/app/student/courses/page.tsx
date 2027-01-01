@@ -51,7 +51,16 @@ function ExploreCoursesContent() {
   }, [page, search, language, courseType, level, maxPrice]);
 
   useEffect(() => {
-    loadCourses();
+    let active = true;
+    const timer = setTimeout(() => {
+      if (active) {
+        void loadCourses();
+      }
+    }, 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [loadCourses]);
 
   const resetFilters = () => {
@@ -113,6 +122,7 @@ function ExploreCoursesContent() {
           setPage(1);
           setMaxPrice(v);
         }}
+        onReset={resetFilters}
       />
 
       <div className="flex justify-end">

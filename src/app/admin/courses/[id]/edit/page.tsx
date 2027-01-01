@@ -29,7 +29,7 @@ export default async function AdminEditCoursePage(context: {
         actions={
           <Link
             href={`/admin/courses/${course.id}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Course Details

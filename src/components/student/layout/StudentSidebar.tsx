@@ -101,7 +101,7 @@ export function StudentSidebarContent({
 
 export function StudentSidebar(props: StudentSidebarProps) {
   return (
-    <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
+    <aside className="hidden lg:block fixed inset-y-0 left-0 z-30 w-64 h-screen">
       <StudentSidebarContent {...props} />
     </aside>
   );

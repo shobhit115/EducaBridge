@@ -111,7 +111,7 @@ export function AdminSidebarContent({
 
 export function AdminSidebar(props: AdminSidebarProps) {
   return (
-    <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
+    <aside className="hidden lg:block fixed inset-y-0 left-0 z-30 w-64 h-screen">
       <AdminSidebarContent {...props} />
     </aside>
   );

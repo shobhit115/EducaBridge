@@ -16,11 +16,11 @@ export default async function AdminCreateCoursePage() {
     <div className="space-y-6 max-w-5xl">
       <PageHeader
         title="Create New Course"
-        description="Enter curriculum, duration, approved pricing, and save as draft or publish."
+        description="Follow the 4-step wizard to configure language, structure, pricing, and preview before saving."
         actions={
           <Link
             href="/admin/courses"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Courses

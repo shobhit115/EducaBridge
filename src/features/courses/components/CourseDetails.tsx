@@ -4,46 +4,72 @@ import {
   Clock,
   Calendar,
   BookOpen,
-  Users,
   FileText,
   Award,
+  Timer,
+  Users,
+  GraduationCap,
 } from "lucide-react";
 import type { CourseDTO } from "../types/course.types";
 import { getLanguageVisual } from "../constants/language-visuals";
+import {
+  calculateEstimatedTotalHours,
+  calculateWeeklyHours,
+  formatDurationLabel,
+  formatWeeklyHours,
+} from "../utils/course-metrics";
 
 export function CourseDetails({ course }: { course: CourseDTO }) {
   const visual = getLanguageVisual(course.language, course.title);
+  const weeklyHours = calculateWeeklyHours(course.classesPerWeek, course.classDuration);
+  const totalEstimatedHours = calculateEstimatedTotalHours(
+    course.courseDuration,
+    course.durationUnit,
+    course.classesPerWeek,
+    course.classDuration
+  );
+  const isExam = course.courseType === "Exam Preparation";
 
   return (
     <div className="space-y-6">
-      {/* Overview */}
-      <div className={`${visual.cardBg} rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5 overflow-clip`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-3 flex-1 min-w-0">
+      {/* Overview Hero Card */}
+      <section
+        className={`${visual.cardBg} rounded-3xl border border-slate-200/85 p-6 sm:p-8 shadow-xs space-y-6 overflow-clip`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div className="space-y-3.5 flex-1 min-w-0">
+            {/* Classification Pills */}
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className={`font-bold uppercase tracking-wider ${visual.accentText}`}>
+              <span
+                className={`inline-flex items-center px-3 py-1 rounded-full bg-white/90 border border-slate-200/80 font-extrabold uppercase tracking-wider text-[11px] ${visual.accentText}`}
+              >
                 {course.language} · {course.level}
               </span>
-              <span aria-hidden="true" className="text-slate-300">·</span>
-              <span className="font-semibold text-slate-600">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-slate-200/80 font-semibold text-slate-700">
+                {isExam ? (
+                  <Award className="w-3.5 h-3.5 text-[#2458CC]" />
+                ) : (
+                  <BookOpen className="w-3.5 h-3.5 text-[#2458CC]" />
+                )}
                 {course.courseType}
               </span>
-              {course.examType && (
-                <>
-                  <span aria-hidden="true" className="text-slate-300">·</span>
-                  <span className="font-semibold text-amber-800">
-                    {course.examType}
-                  </span>
-                </>
+              {isExam && course.examType && (
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#09265D] text-white font-bold">
+                  Prep: {course.examType}
+                </span>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-[#09265D] tracking-tight">
-              {course.title}
-            </h1>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
-              {course.description}
-            </p>
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-black text-[#09265D] tracking-tight leading-tight">
+                {course.title}
+              </h1>
+              {course.shortDescription && (
+                <p className="text-sm sm:text-base font-medium text-slate-700 leading-relaxed">
+                  {course.shortDescription}
+                </p>
+              )}
+            </div>
           </div>
 
           {visual.symbolSrc && (
@@ -60,62 +86,89 @@ export function CourseDetails({ course }: { course: CourseDTO }) {
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-          <div className="p-3.5 rounded-2xl bg-[#F5F8FF] border border-slate-200/80">
+        {/* Structured Course Metrics */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <div className="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80">
             <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#2458CC]" /> Duration
             </p>
-            <p className="text-sm font-extrabold text-[#09265D] mt-1">
-              {course.courseDuration} {course.durationUnit}
+            <p className="text-sm sm:text-base font-black text-[#09265D] mt-1">
+              {formatDurationLabel(course.courseDuration, course.durationUnit)}
+            </p>
+            {totalEstimatedHours && course.durationUnit !== "hours" && (
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                ~{totalEstimatedHours} hrs total
+              </p>
+            )}
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80">
+            <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#2458CC]" /> Classes / Week
+            </p>
+            <p className="text-sm sm:text-base font-black text-[#09265D] mt-1">
+              {course.classesPerWeek > 0 ? `${course.classesPerWeek} live classes` : "—"}
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#F5F8FF] border border-slate-200/80">
+
+          <div className="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80">
             <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#2458CC]" /> Frequency
+              <Timer className="w-3.5 h-3.5 text-[#2458CC]" /> Class Length
             </p>
-            <p className="text-sm font-extrabold text-[#09265D] mt-1">
-              {course.classesPerWeek} classes / week
+            <p className="text-sm sm:text-base font-black text-[#09265D] mt-1">
+              {course.classDuration > 0 ? `${course.classDuration} mins` : "—"}
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-[#F5F8FF] border border-slate-200/80">
+
+          <div className="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80">
             <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#2458CC]" /> Session Length
+              <GraduationCap className="w-3.5 h-3.5 text-[#2458CC]" /> Weekly Time
             </p>
-            <p className="text-sm font-extrabold text-[#09265D] mt-1">
-              {course.classDuration} mins
-            </p>
-          </div>
-          <div className="p-3.5 rounded-2xl bg-[#F5F8FF] border border-slate-200/80">
-            <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#2458CC]" /> Base Fee
-            </p>
-            <p className="text-sm font-extrabold text-[#09265D] mt-1">
-              ₹{course.basePrice.toLocaleString("en-IN")}
+            <p className="text-sm sm:text-base font-black text-[#09265D] mt-1">
+              {formatWeeklyHours(weeklyHours)}
             </p>
           </div>
         </div>
+      </section>
+
+      {/* Full Description + Audience */}
+      <section className="bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 shadow-xs space-y-5">
+        <div className="space-y-2.5">
+          <h2 className="text-lg font-extrabold text-[#09265D]">About This Course</h2>
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">
+            {course.description}
+          </p>
+        </div>
 
         {(course.prerequisites || course.targetAudience) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100 text-xs sm:text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
             {course.prerequisites && (
-              <div>
-                <p className="font-bold text-[#09265D]">Prerequisites</p>
-                <p className="text-slate-600 mt-0.5">{course.prerequisites}</p>
+              <div className="p-4 rounded-2xl bg-[#F5F8FF] border border-slate-200/70 space-y-1">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#2458CC] flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Prerequisites
+                </p>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  {course.prerequisites}
+                </p>
               </div>
             )}
             {course.targetAudience && (
-              <div>
-                <p className="font-bold text-[#09265D]">Target Audience</p>
-                <p className="text-slate-600 mt-0.5">{course.targetAudience}</p>
+              <div className="p-4 rounded-2xl bg-[#F5F8FF] border border-slate-200/70 space-y-1">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#2458CC] flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5" /> Who Should Join
+                </p>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  {course.targetAudience}
+                </p>
               </div>
             )}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Learning Outcomes */}
+      {/* Legacy Optional Sections (Rendered only if existing course records contain them) */}
       {course.learningOutcomes.length > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-4">
+        <section className="bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 shadow-xs space-y-4">
           <h2 className="text-lg font-extrabold text-[#09265D]">What You Will Learn</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {course.learningOutcomes.map((outcome, idx) => (
@@ -125,19 +178,21 @@ export function CourseDetails({ course }: { course: CourseDTO }) {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Syllabus */}
       {course.syllabus.length > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-4">
+        <section className="bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 shadow-xs space-y-4">
           <h2 className="text-lg font-extrabold text-[#09265D] flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-[#2458CC]" />
             Course Syllabus
           </h2>
           <div className="space-y-3">
             {course.syllabus.map((mod, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-[#F5F8FF] border border-slate-200/80 space-y-2">
+              <div
+                key={idx}
+                className="p-4 rounded-2xl bg-[#F5F8FF] border border-slate-200/80 space-y-2"
+              >
                 <h3 className="text-sm font-extrabold text-[#09265D]">
                   Module {idx + 1}: {mod.title}
                 </h3>
@@ -151,12 +206,11 @@ export function CourseDetails({ course }: { course: CourseDTO }) {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Learning Materials */}
       {course.learningMaterials.length > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-3">
+        <section className="bg-white rounded-3xl border border-slate-200/85 p-6 sm:p-8 shadow-xs space-y-3">
           <h2 className="text-lg font-extrabold text-[#09265D] flex items-center gap-2">
             <FileText className="w-5 h-5 text-[#2458CC]" />
             Included Learning Materials
@@ -169,7 +223,7 @@ export function CourseDetails({ course }: { course: CourseDTO }) {
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
     </div>
   );

@@ -54,7 +54,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] text-slate-800 flex overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F6F8] text-slate-800 flex overflow-x-clip">
       <AdminSidebar
         adminEmail={adminEmail}
         onLogout={handleLogout}
@@ -69,7 +69,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         loggingOut={loggingOut}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col lg:pl-64">
         <AdminHeader
           adminEmail={adminEmail}
           onOpenMobileMenu={() => setMobileOpen(true)}

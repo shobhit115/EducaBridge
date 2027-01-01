@@ -141,6 +141,42 @@ export async function listBatchesForCourse(
   });
 }
 
+async function generateNextBatchCode(db: Awaited<ReturnType<typeof getDb>>): Promise<string> {
+  const counters = db.collection<{ _id: string; seq: number }>("counters");
+  const existingCounter = await counters.findOne({ _id: "batchCode" });
+
+  if (!existingCounter) {
+    const batches = await db
+      .collection<BatchDocument>("batches")
+      .find({}, { projection: { batchCode: 1, code: 1 } })
+      .toArray();
+
+    let maxNum = batches.length;
+    for (const b of batches) {
+      const code = String(b.batchCode || b.code || "");
+      const m = /^EBA-(\d+)$/i.exec(code);
+      if (m) {
+        maxNum = Math.max(maxNum, Number(m[1]));
+      }
+    }
+
+    try {
+      await counters.insertOne({ _id: "batchCode", seq: maxNum });
+    } catch {
+      // Another concurrent request already initialized the counter
+    }
+  }
+
+  const next = await counters.findOneAndUpdate(
+    { _id: "batchCode" },
+    { $inc: { seq: 1 } },
+    { returnDocument: "after", upsert: true }
+  );
+
+  const seq = next?.seq ?? 1;
+  return `EBA-${seq}`;
+}
+
 export async function createCourseBatch(
   payload: BatchPayload
 ): Promise<BatchDTO & { sessionsCreated: number }> {
@@ -155,16 +191,15 @@ export async function createCourseBatch(
     throw new Error("Course not found.");
   }
 
-  const batchCode =
-    payload.batchCode ||
-    `${course.language.slice(0, 2).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-
-  const existingCode = await db
-    .collection<BatchDocument>("batches")
-    .findOne({ batchCode });
-  if (existingCode) {
-    throw new Error(`Batch code "${batchCode}" already exists.`);
+  // Only published courses can have batches open for enrolment
+  if (payload.status === "open" && course.status !== "published") {
+    throw new Error(
+      "Only published courses can have batches open for enrolment. Publish the course first or save this batch as Upcoming."
+    );
   }
+
+  // Always auto-assign sequential EBA-NUMBER code across all courses
+  const batchCode = await generateNextBatchCode(db);
 
   const teacherObjId =
     payload.teacherId && ObjectId.isValid(payload.teacherId)
@@ -346,6 +381,17 @@ export async function updateCourseBatch(
   const existing = await db.collection<BatchDocument>("batches").findOne({ _id: objId });
   if (!existing) return null;
 
+  if (payload.status === "open" && existing.courseId) {
+    const course = await db
+      .collection<CourseDocument>("courses")
+      .findOne({ _id: existing.courseId });
+    if (course && course.status !== "published") {
+      throw new Error(
+        "Only published courses can have batches open for enrolment. Publish the course first."
+      );
+    }
+  }
+
   if (payload.capacity !== undefined && payload.capacity < (existing.enrolledCount ?? 0)) {
     throw new Error(
       `Capacity cannot be less than current enrolled count (${existing.enrolledCount ?? 0}).`
@@ -379,11 +425,13 @@ export async function updateCourseBatch(
     .collection<BatchDocument>("batches")
     .findOneAndUpdate({ _id: objId }, { $set: updateFields }, { returnDocument: "after" });
 
-  if (updated && updateFields.teacherId) {
-    await db.collection("classSessions").updateMany(
-      { batchId: objId, status: "scheduled" },
-      { $set: { teacherId: updateFields.teacherId, updatedAt: new Date() } }
-    );
+  if (updated && (updateFields.teacherId || payload.meetingLink !== undefined)) {
+    const sessionSet: Record<string, unknown> = { updatedAt: new Date() };
+    if (updateFields.teacherId) sessionSet.teacherId = updateFields.teacherId;
+    if (payload.meetingLink !== undefined) sessionSet.meetingUrl = payload.meetingLink || "";
+    await db
+      .collection("classSessions")
+      .updateMany({ batchId: objId, status: "scheduled" }, { $set: sessionSet });
   }
 
   return updated;
@@ -446,6 +494,7 @@ export async function getAdminBatchDetail(batchId: string) {
       id: batch._id!.toHexString(),
       courseId: batch.courseId ? batch.courseId.toHexString() : null,
       courseTitle: course?.title || `${batch.language} ${batch.level}`,
+      courseStatus: course?.status ?? "draft",
       batchName: batch.batchName || batch.batchCode,
       batchCode: batch.batchCode,
       batchType: batch.batchType,

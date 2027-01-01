@@ -1,26 +1,17 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowRight,
-  Clock,
-  Globe2,
-  Search,
-  Users,
-} from "lucide-react";
+import { Globe2, RotateCcw, Search } from "lucide-react";
 import type { CourseDTO } from "@/features/courses/types/course.types";
+import { CourseCard } from "@/features/courses/components/CourseCard";
 import { getLanguageVisual } from "@/features/courses/constants/language-visuals";
+import { isCourseAvailable } from "@/features/courses/utils/course-metrics";
 
 const LANGUAGES = ["All", "French", "English", "German", "Spanish"] as const;
 
 interface PublicCoursesCatalogProps {
   courses: CourseDTO[];
-}
-
-function isCourseAvailable(course: CourseDTO): boolean {
-  return course.status === "published" && (course.openBatchCount ?? 0) > 0;
 }
 
 export default function PublicCoursesCatalog({
@@ -35,6 +26,7 @@ export default function PublicCoursesCatalog({
       ? initialLanguage
       : "All"
   );
+  const [courseTypeFilter, setCourseTypeFilter] = useState<string>("All");
   const [availabilityFilter, setAvailabilityFilter] = useState<
     "all" | "available" | "coming_soon"
   >("all");
@@ -52,6 +44,19 @@ export default function PublicCoursesCatalog({
     router.replace(qs ? `/courses?${qs}` : "/courses", { scroll: false });
   };
 
+  const hasActiveFilters =
+    selectedLanguage !== "All" ||
+    courseTypeFilter !== "All" ||
+    availabilityFilter !== "all" ||
+    Boolean(search.trim());
+
+  const resetFilters = () => {
+    handleLanguageSelect("All");
+    setCourseTypeFilter("All");
+    setAvailabilityFilter("all");
+    setSearch("");
+  };
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return courses.filter((course) => {
@@ -59,6 +64,9 @@ export default function PublicCoursesCatalog({
         selectedLanguage !== "All" &&
         course.language.toLowerCase() !== selectedLanguage.toLowerCase()
       ) {
+        return false;
+      }
+      if (courseTypeFilter !== "All" && course.courseType !== courseTypeFilter) {
         return false;
       }
       const available = isCourseAvailable(course);
@@ -79,76 +87,115 @@ export default function PublicCoursesCatalog({
       }
       return true;
     });
-  }, [courses, selectedLanguage, availabilityFilter, search]);
+  }, [courses, selectedLanguage, courseTypeFilter, availabilityFilter, search]);
 
   return (
     <div className="space-y-8">
-      {/* Clean Filter Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-        {/* Language Filter Pills */}
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label="Filter courses by language"
-        >
-          {LANGUAGES.map((lang) => {
-            const active = selectedLanguage === lang;
-            return (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => handleLanguageSelect(lang)}
-                aria-pressed={active}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? "bg-[#09265D] text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                {lang === "All" ? "All Languages" : lang}
-              </button>
-            );
-          })}
-        </div>
+      {/* Filter Bar */}
+      <search aria-label="Filter language courses">
+        <div className="space-y-4 pb-6 border-b border-slate-200">
+          {/* Language Filter Pills with existing SVG symbols */}
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filter courses by language"
+          >
+            {LANGUAGES.map((lang) => {
+              const active = selectedLanguage === lang;
+              const visual = lang !== "All" ? getLanguageVisual(lang) : null;
 
-        {/* Search & Availability */}
-        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-          <div className="relative flex-1 sm:w-60">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search courses…"
-              aria-label="Search courses"
-              className="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2458CC]/30 focus:border-[#2458CC]"
-            />
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => handleLanguageSelect(lang)}
+                  aria-pressed={active}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#09265D] border-[#09265D] text-white shadow-sm"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                  }`}
+                >
+                  {visual?.symbolSrc && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={visual.symbolSrc}
+                      alt=""
+                      width={18}
+                      height={18}
+                      className={`w-4 h-4 object-contain shrink-0 ${
+                        active ? "brightness-110" : ""
+                      }`}
+                    />
+                  )}
+                  <span>{lang === "All" ? "All Languages" : lang}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <select
-            value={availabilityFilter}
-            onChange={(e) =>
-              setAvailabilityFilter(
-                e.target.value as "all" | "available" | "coming_soon"
-              )
-            }
-            aria-label="Filter by availability"
-            className="px-4 py-2 rounded-full border border-slate-200 bg-white text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#2458CC]/30 cursor-pointer"
-          >
-            <option value="all">All Status</option>
-            <option value="available">Available Now</option>
-            <option value="coming_soon">Coming Soon</option>
-          </select>
+          {/* Search, Type & Availability Controls */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="relative flex-1 sm:max-w-xs">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search courses or exams…"
+                aria-label="Search courses"
+                className="w-full pl-9 pr-4 py-2.5 rounded-full border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2458CC]/25 focus:border-[#2458CC]"
+              />
+            </div>
+
+            <select
+              value={courseTypeFilter}
+              onChange={(e) => setCourseTypeFilter(e.target.value)}
+              aria-label="Filter by course type"
+              className="px-4 py-2.5 rounded-full border border-slate-200 bg-white text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#2458CC]/25 cursor-pointer"
+            >
+              <option value="All">All Course Types</option>
+              <option value="General Language Learning">General Language Learning</option>
+              <option value="Exam Preparation">Exam Preparation</option>
+            </select>
+
+            <select
+              value={availabilityFilter}
+              onChange={(e) =>
+                setAvailabilityFilter(
+                  e.target.value as "all" | "available" | "coming_soon"
+                )
+              }
+              aria-label="Filter by availability"
+              className="px-4 py-2.5 rounded-full border border-slate-200 bg-white text-sm text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-[#2458CC]/25 cursor-pointer"
+            >
+              <option value="all">All Status</option>
+              <option value="available">Available Now</option>
+              <option value="coming_soon">Coming Soon</option>
+            </select>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-[#2458CC] hover:text-[#09265D] cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </search>
 
       {/* Results Count */}
       <p className="text-xs font-semibold text-slate-500">
         Showing {filtered.length} {filtered.length === 1 ? "course" : "courses"}
         {selectedLanguage !== "All" ? ` in ${selectedLanguage}` : ""}
+        {courseTypeFilter !== "All" ? ` · ${courseTypeFilter}` : ""}
       </p>
 
-      {/* Course Cards Grid */}
+      {/* Course Cards Grid (Reuses shared CourseCard used in Student Portal & Admin Preview) */}
       {filtered.length === 0 ? (
         <div className="py-16 px-6 text-center rounded-3xl border border-dashed border-slate-300 bg-slate-50/50 space-y-3">
           <Globe2 className="w-8 h-8 text-slate-400 mx-auto" />
@@ -156,149 +203,25 @@ export default function PublicCoursesCatalog({
             No courses found
           </h3>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
-            Try switching to another language or clearing your search filters.
+            Try switching to another language, course type, or clearing your search filters.
           </p>
           <button
             type="button"
-            onClick={() => {
-              handleLanguageSelect("All");
-              setAvailabilityFilter("all");
-              setSearch("");
-            }}
-            className="inline-flex items-center px-4 py-2 rounded-full bg-[#09265D] text-white text-xs font-bold hover:bg-[#2458CC] transition-colors cursor-pointer"
+            onClick={resetFilters}
+            className="inline-flex items-center px-5 py-2.5 rounded-full bg-[#09265D] text-white text-xs font-bold hover:bg-[#2458CC] transition-colors cursor-pointer"
           >
             Reset Filters
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
-          {filtered.map((course) => {
-            const available = isCourseAvailable(course);
-            const visual = getLanguageVisual(course.language, course.title);
-            return (
-              <article
-                key={course.id}
-                className={`group relative rounded-3xl border border-slate-200/80 ${visual.hoverBorder} ${visual.cardBg} p-6 shadow-xs hover:shadow-xl hover:shadow-[#09265D]/[0.07] hover:-translate-y-1 transition-all duration-300 overflow-clip flex flex-col justify-between gap-5`}
-              >
-                {/* Upper Row: Course Info (Left) + Blended Landmark SVG (Right) */}
-                <div className="flex items-stretch justify-between gap-4">
-                  <div className="relative z-10 flex-1 min-w-0 space-y-2.5">
-                    {/* Compact Status + Meta Line */}
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-                      <span
-                        className={`inline-flex items-center gap-1.5 font-bold ${
-                          available ? "text-emerald-700" : "text-amber-700"
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            available ? "bg-emerald-500" : "bg-amber-500"
-                          }`}
-                        />
-                        {available ? "Available" : "Coming Soon"}
-                      </span>
-                      <span aria-hidden="true" className="text-slate-300">
-                        ·
-                      </span>
-                      <span
-                        className={`font-bold uppercase tracking-wider text-[11px] ${visual.accentText}`}
-                      >
-                        {course.language} · {course.level}
-                      </span>
-                    </div>
-
-                    {/* Title */}
-                    <h2 className="text-xl font-black text-[#09265D] leading-snug tracking-tight">
-                      <Link
-                        href={`/courses/${course.slug}`}
-                        className="hover:text-[#2458CC] transition-colors"
-                      >
-                        {course.title}
-                      </Link>
-                    </h2>
-
-                    {/* Description */}
-                    <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
-                      {course.shortDescription}
-                    </p>
-
-                    {/* Compact Details */}
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-slate-600">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-[#2458CC]" />
-                        {course.courseDuration} {course.durationUnit}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#2458CC]" />
-                        {available
-                          ? `${course.openBatchCount} open batch${
-                              course.openBatchCount === 1 ? "" : "es"
-                            }`
-                          : "Opening soon"}
-                      </span>
-                      {course.examType && (
-                        <span className="text-slate-500">{course.examType}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Right-Side Seamlessly Blended Landmark SVG */}
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    aria-hidden="true"
-                    tabIndex={-1}
-                    className="relative z-0 w-28 sm:w-36 shrink-0 self-end -mr-2 sm:-mr-3 -mb-1 flex items-end justify-end"
-                  >
-                    {visual.symbolSrc ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={visual.symbolSrc}
-                        alt=""
-                        width={160}
-                        height={160}
-                        className="w-full h-36 sm:h-44 object-contain object-bottom transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
-                      />
-                    ) : course.thumbnail ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={course.thumbnail}
-                        alt=""
-                        className="w-full h-36 sm:h-44 object-contain object-bottom"
-                      />
-                    ) : (
-                      <div className="w-24 h-24 rounded-2xl bg-[#2458CC]/10 flex items-center justify-center text-[#2458CC]">
-                        <Globe2 className="w-10 h-10" />
-                      </div>
-                    )}
-                  </Link>
-                </div>
-
-                {/* Clean Bottom Price + CTA Bar */}
-                <footer className="relative z-10 pt-4 border-t border-slate-200/70 flex items-center justify-between gap-4">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-black text-[#09265D] tracking-tight">
-                      ₹{course.basePrice.toLocaleString("en-IN")}
-                    </span>
-                    <span className="text-xs font-medium text-slate-500">
-                      Course fee
-                    </span>
-                  </div>
-
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#09265D] ${visual.ctaHover} text-white text-xs sm:text-sm font-bold transition-colors`}
-                  >
-                    <span>
-                      Explore Course
-                      <span className="sr-only"> — {course.title}</span>
-                    </span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </Link>
-                </footer>
-              </article>
-            );
-          })}
+          {filtered.map((course) => (
+            <CourseCard
+              key={course.id}
+              course={course}
+              href={`/courses/${course.slug}`}
+            />
+          ))}
         </div>
       )}
     </div>

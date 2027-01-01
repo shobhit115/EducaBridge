@@ -67,15 +67,15 @@ export async function createCourseRecord(
     level: payload.level,
     examType: payload.examType,
     thumbnail: payload.thumbnail,
-    learningOutcomes: payload.learningOutcomes,
-    syllabus: payload.syllabus,
+    learningOutcomes: payload.learningOutcomes ?? [],
+    syllabus: payload.syllabus ?? [],
     prerequisites: payload.prerequisites,
     targetAudience: payload.targetAudience,
     courseDuration: payload.courseDuration,
     durationUnit: payload.durationUnit,
     classesPerWeek: payload.classesPerWeek,
     classDuration: payload.classDuration,
-    learningMaterials: payload.learningMaterials,
+    learningMaterials: payload.learningMaterials ?? [],
     basePrice: payload.basePrice,
     currency: "INR",
     registrationFee: payload.registrationFee,
@@ -106,37 +106,72 @@ export async function updateCourseRecord(
     }
   }
 
+  const setFields: Partial<CourseDocument> = {
+    title: payload.title,
+    slug: payload.slug,
+    shortDescription: payload.shortDescription,
+    description: payload.description,
+    language: payload.language,
+    courseType: payload.courseType,
+    level: payload.level,
+    prerequisites: payload.prerequisites,
+    targetAudience: payload.targetAudience,
+    courseDuration: payload.courseDuration,
+    durationUnit: payload.durationUnit,
+    classesPerWeek: payload.classesPerWeek,
+    classDuration: payload.classDuration,
+    basePrice: payload.basePrice,
+    registrationFee: payload.registrationFee,
+    isFeatured: Boolean(payload.isFeatured),
+    status: payload.status ?? "draft",
+    updatedAt: new Date(),
+  };
+
+  const unsetFields: Record<string, ""> = {};
+
+  if (payload.courseType === "Exam Preparation" && payload.examType) {
+    setFields.examType = payload.examType;
+  } else {
+    unsetFields.examType = "";
+  }
+
+  // Preserve legacy optional fields when omitted from the simplified wizard
+  if (payload.thumbnail !== undefined) {
+    setFields.thumbnail = payload.thumbnail;
+  }
+  if (payload.learningOutcomes !== undefined) {
+    setFields.learningOutcomes = payload.learningOutcomes;
+  }
+  if (payload.syllabus !== undefined) {
+    setFields.syllabus = payload.syllabus;
+  }
+  if (payload.learningMaterials !== undefined) {
+    setFields.learningMaterials = payload.learningMaterials;
+  }
+
+  const updateDoc: {
+    $set: Partial<CourseDocument>;
+    $unset?: Record<string, "">;
+  } = { $set: setFields };
+  if (Object.keys(unsetFields).length > 0) {
+    updateDoc.$unset = unsetFields;
+  }
+
   const updated = await courses.findOneAndUpdate(
     { _id: objId },
-    {
-      $set: {
-        title: payload.title,
-        slug: payload.slug,
-        shortDescription: payload.shortDescription,
-        description: payload.description,
-        language: payload.language,
-        courseType: payload.courseType,
-        level: payload.level,
-        examType: payload.examType,
-        thumbnail: payload.thumbnail,
-        learningOutcomes: payload.learningOutcomes,
-        syllabus: payload.syllabus,
-        prerequisites: payload.prerequisites,
-        targetAudience: payload.targetAudience,
-        courseDuration: payload.courseDuration,
-        durationUnit: payload.durationUnit,
-        classesPerWeek: payload.classesPerWeek,
-        classDuration: payload.classDuration,
-        learningMaterials: payload.learningMaterials,
-        basePrice: payload.basePrice,
-        registrationFee: payload.registrationFee,
-        isFeatured: Boolean(payload.isFeatured),
-        status: payload.status ?? "draft",
-        updatedAt: new Date(),
-      },
-    },
+    updateDoc,
     { returnDocument: "after" }
   );
+
+  // Never keep open batches under an unpublished/archived course
+  if (updated && updated.status !== "published") {
+    await db
+      .collection<BatchDocument>("batches")
+      .updateMany(
+        { courseId: objId, status: "open" },
+        { $set: { status: "upcoming", updatedAt: new Date() } }
+      );
+  }
 
   return updated ? toCourseDTO(updated) : null;
 }
@@ -152,6 +187,14 @@ export async function updateCourseStatus(
     { $set: { status, updatedAt: new Date() } },
     { returnDocument: "after" }
   );
+  if (updated && status !== "published") {
+    await db
+      .collection<BatchDocument>("batches")
+      .updateMany(
+        { courseId: updated._id, status: "open" },
+        { $set: { status: "upcoming", updatedAt: new Date() } }
+      );
+  }
   return updated ? toCourseDTO(updated) : null;
 }
 
@@ -237,6 +280,12 @@ export async function listCourses(
   total: number;
   page: number;
   totalPages: number;
+  statusCounts?: {
+    total: number;
+    published: number;
+    draft: number;
+    archived: number;
+  };
 }> {
   const db = await getDb();
   const query: Filter<CourseDocument> = {};
@@ -287,7 +336,7 @@ export async function listCourses(
   const skip = (page - 1) * limit;
 
   const coursesColl = db.collection<CourseDocument>("courses");
-  const [docs, total] = await Promise.all([
+  const [docs, total, statusAgg] = await Promise.all([
     coursesColl
       .find(query)
       .sort({ isFeatured: -1, createdAt: -1 })
@@ -295,10 +344,36 @@ export async function listCourses(
       .limit(limit)
       .toArray(),
     coursesColl.countDocuments(query),
+    options.includeUnpublished
+      ? coursesColl
+          .aggregate<{ _id: CourseStatus; count: number }>([
+            { $group: { _id: "$status", count: { $sum: 1 } } },
+          ])
+          .toArray()
+      : Promise.resolve([]),
   ]);
 
+  const statusCounts = options.includeUnpublished
+    ? statusAgg.reduce(
+        (acc, row) => {
+          acc.total += row.count;
+          if (row._id === "published") acc.published = row.count;
+          else if (row._id === "draft") acc.draft = row.count;
+          else if (row._id === "archived") acc.archived = row.count;
+          return acc;
+        },
+        { total: 0, published: 0, draft: 0, archived: 0 }
+      )
+    : undefined;
+
   if (docs.length === 0) {
-    return { courses: [], total, page, totalPages: Math.max(1, Math.ceil(total / limit)) };
+    return {
+      courses: [],
+      total,
+      page,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+      ...(statusCounts ? { statusCounts } : {}),
+    };
   }
 
   const courseIds = docs.map((d) => d._id!);
@@ -342,5 +417,6 @@ export async function listCourses(
     total,
     page,
     totalPages: Math.max(1, Math.ceil(total / limit)),
+    ...(statusCounts ? { statusCounts } : {}),
   };
 }

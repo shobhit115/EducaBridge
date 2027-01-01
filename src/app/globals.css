@@ -295,3 +295,48 @@ body {
   }
 }
 
+/* Course Creation Wizard & Preview Dialog Transitions */
+@keyframes ebStepIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.eb-step-enter {
+  animation: ebStepIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-step-enter {
+    animation: none;
+  }
+}
+
+dialog.eb-preview-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.eb-preview-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(9 38 93 / 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+

@@ -158,18 +158,27 @@ export async function getTeacherBatchDetail(teacherDoc: UserDocument, batchId: s
         id: idStr,
         fullName: s.fullName,
         email: s.email,
+        phone: s.phone || "",
+        enrolledAt: (enr?.enrolledAt || enr?.createdAt || s.createdAt).toISOString(),
         enrollmentStatus: enr?.enrollmentStatus || enr?.status || "active",
         attendancePercent,
       };
     }),
-    sessions: sessions.map((s) => ({
+    sessions: sessions.map((s, idx) => ({
       id: s._id!.toHexString(),
+      batchId: s.batchId.toHexString(),
+      sessionNumber: s.sessionNumber ?? idx + 1,
       title: s.title,
+      topic: s.topic || "",
       scheduledAt: s.scheduledAt.toISOString(),
+      endTime: s.endTime
+        ? s.endTime.toISOString()
+        : new Date(s.scheduledAt.getTime() + s.durationMinutes * 60 * 1000).toISOString(),
       durationMinutes: s.durationMinutes,
       status: s.status,
       attendanceStatus: s.attendanceStatus === "submitted" ? "submitted" : "pending",
-      meetingUrl: s.meetingUrl || batch.meetingLink || null,
+      attendanceCount: attendanceDocs.filter((a) => a.sessionId.equals(s._id!)).length,
+      meetingUrl: s.meetingUrl || batch.meetingLink || "",
       notes: s.notes || "",
     })),
   };

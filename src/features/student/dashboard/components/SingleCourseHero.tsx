@@ -18,6 +18,13 @@ export function SingleCourseHero({ enrollment }: SingleCourseHeroProps) {
     <article
       className={`group relative rounded-3xl border border-slate-200/80 ${visual.cardBg} p-6 sm:p-7 shadow-xs overflow-clip flex flex-col sm:flex-row items-stretch justify-between gap-6`}
     >
+      {/* Top-Right Batch Code Pill */}
+      {batch?.batchCode && (
+        <span className="absolute top-4 right-4 z-10 font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 text-[#2458CC] border border-[#2458CC]/20 shadow-2xs">
+          {batch.batchCode}
+        </span>
+      )}
+
       <div className="relative z-10 flex-1 min-w-0 flex flex-col justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
